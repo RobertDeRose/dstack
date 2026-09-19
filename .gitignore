@@ -1,7 +1,3 @@
-__pycache__/
-.pytest_cache/
-*.py[cod]
-.venv/
 /docs/book/
 
 # Beads / Dolt runtime files
@@ -11,6 +7,3 @@ __pycache__/
 .beads/config.yaml
 .beads/metadata.json
 .beads/proxieddb/
-dist/
-build/
-*.egg-info/

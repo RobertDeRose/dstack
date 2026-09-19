@@ -1,0 +1,40 @@
+name: Skills
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/skills.yml"
+      - "skills/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DISABLE_TELEMETRY: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Discover skills through the public installer
+        run: npx --yes skills@1.7.0 add . --list
+      - name: Install all skills for Pi
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          cd "$temp"
+          npx --yes skills@1.7.0 add "$GITHUB_WORKSPACE" --skill '*' --agent pi --copy --yes
+          for skill in dstack setup-project plan implement review-plan audit-project; do
+            test -f ".pi/skills/$skill/SKILL.md"
+          done
+          test -f .pi/skills/dstack/references/testing.md
+          test -f .pi/skills/setup-project/references/recipes/python-cli.md

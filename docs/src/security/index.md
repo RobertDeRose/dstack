@@ -1,14 +1,17 @@
 # Security
 
-dStack runs trusted local tools with the invoking user's filesystem, Git, Beads, and hook privileges. Review repository
-files, formulas, documentation, and hook configuration before authorizing mutations.
+Agent Skills are instructions and local files, not an authorization boundary or sandbox. The host agent and any commands
+it executes use the invoking user's permissions. Review skill sources before installing third-party updates.
 
-Commands use argument arrays rather than shell interpolation. Path checks reject absolute, traversing, and
-symlink-escaping paths for worktrees, documentation, formulas, and installed agent resources.
+dStack does not install external tools during skill installation. Tracked workflows require Beads; if `bd` is missing,
+the skill should stop and tell the user rather than silently installing or upgrading it. Target-project dependencies,
+deployments, publishing, production access, commits, pushes, and destructive Git actions remain subject to explicit user
+scope.
 
-Do not put secrets, credentials, private keys, customer data, or unredacted incident material in Beads, documentation,
-commit messages, or command output. Keep Beads interaction data subject to the project's retention and redaction policy.
+The current installable skills ship no executable helper scripts. The repository-level
+`scripts/check-skill-layout.sh` is maintainer validation and is not part of an installed skill. If future skills add
+`scripts/`, treat those files as executable code: keep them narrow, document prerequisites, avoid global-environment
+mutation when possible, and require normal authorization for installation or external effects.
 
-History rewrites, destructive cleanup, memory mutation, and repository delivery require explicit authorization. Resolve
-approval and ambiguity gates only for their documented decision; gate IDs and Beads blocker relationships are security
-boundaries.
+Use public `bd` commands for Beads state rather than reading or mutating `.beads` storage directly. Do not publish
+internal task comments or decisions without reviewing their contents and destination access controls.

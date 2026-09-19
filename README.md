@@ -1,47 +1,79 @@
-<!-- rumdl-disable-file MD041 -->
+# dStack
 
-<p align="center">
-  <img src="docs/src/assets/img/dstack_logo.png" alt="dStack logo">
-</p>
+dStack is a small collection of Agent Skills for setting up, planning, implementing, reviewing, and auditing software
+changes without adding another workflow runtime or task database.
 
-`dStack` helps software-engineering agents plan, review, implement, and close feature work. It pairs Pi workflow
-commands such as `/plan-feature` and `/implement` with a small CLI for deterministic repository operations around Beads
-and Git.
+Beads owns tracked work and decisions. Git owns repository state. Target projects own their tests, builds,
+documentation, and conventions. dStack contributes a shared engineering method and focused task skills. KISS, YAGNI,
+separation of concerns, and DRY apply to the workflow itself.
+
+## Skills
+
+```text
+skills/
+  dstack/           shared method and progressively disclosed references
+  setup-project/    requirements -> approved project scaffold
+  plan/             intent -> smallest useful tracked work
+  implement/        tracked work -> delivered, verified result
+  review-plan/      optional independent plan review
+  audit-project/    current system -> bounded recommendation
+```
+
+`setup-project`, `plan`, `implement`, `review-plan`, and `audit-project` declare `dstack` as a dependency. Dependency
+metadata is advisory until the installer resolves it automatically, so install the shared skill with any selected task
+skill.
 
 ## Install
 
-Runtime requirements are Git, Python 3.14, Beads 1.2.2 or newer, and `uv`.
+Install all skills from the repository:
 
 ```bash
-uv tool install git+https://github.com/RobertDeRose/dstack
-dstack install
+npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
-Initialize each repository that will use dStack:
+For Pi globally:
 
 ```bash
-cd /path/to/repository
-dstack init
+npx skills@latest add RobertDeRose/dstack --agent pi --global --skill '*' --yes
 ```
 
-Review and commit the generated `.beads/` policy changes, then verify the committed formula:
+Or install only the shared method and one task skill:
 
 ```bash
-dstack check formula
+npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan
 ```
 
-Continue with [Getting Started](docs/src/getting-started/index.md) for the feature workflow and project auditing.
+`plan` and `implement` use the native `bd` CLI for tracked work. dStack does not install, wrap, or replace Beads.
+Worktree isolation uses native `bd worktree` when useful.
 
-## Documentation
+## Use
 
-- [Getting Started](docs/src/getting-started/index.md)
-- [Interrupted Skill Recovery](docs/src/recovery.md)
-- [Security](docs/src/security/index.md)
-- [Architecture](docs/src/architecture/index.md)
-- [Development](docs/src/development/index.md)
-- [References](docs/src/reference/index.md)
+Agents that expose installed skills as commands can invoke them directly. In Pi:
 
-## Development
+```text
+/skill:setup-project [requirements]
+/skill:plan <request-or-id>
+/skill:implement <task-or-group>
+/skill:review-plan <id>
+/skill:audit-project [scope]
+```
 
-See [Development](docs/src/development/index.md) for local setup, repository tooling, validation, documentation, and
-pull-request contributions.
+The task skills load `dstack` for the shared method and disclose deeper references only when needed. There is no dStack
+CLI, prompt-template launcher, installer, custom worktree helper, workflow database, or required feature lifecycle.
+
+Deterministic helper scripts may live inside the skill that owns the operation when native tools do not already provide
+it. The repository intentionally has no separate application/runtime layer.
+
+## Develop
+
+The repository keeps its maintainer tooling and documentation even though the distributable product is only the
+`skills/` tree. After `mise install` and `hk install`, run:
+
+```bash
+mise run skills:check
+hk check -a
+mise run docs:build
+```
+
+Human-observed workflow exercises live under `evals/`; they complement the mechanical repository checks rather than
+turning skill prose into a contract test.

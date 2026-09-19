@@ -6,14 +6,10 @@ actionlint = "latest"
 hk = "latest"
 jq = "latest"
 pkl = "latest"
-"python" = "3.14.7"
-ruff = "latest"
 rumdl = "latest"
-shellcheck = "latest"
 tombi = "latest"
-ty = "latest"
-uv = "latest"
 yamlfmt = "latest"
+shellcheck = "latest"
 
 [tasks."docs:build"]
 description = "Build the documentation site"
@@ -24,6 +20,6 @@ description = "Serve the documentation site locally"
 usage = 'arg "[port]" help="Port to serve on" default="3000"'
 run = 'mdbook serve docs --port "${usage_port:-3000}"'
 
-[tasks."release-check"]
-description = "Build and verify release artifacts from a clean clone"
-run = "./scripts/release-check.sh"
+[tasks."skills:check"]
+description = "Validate the maintained Agent Skills layout"
+run = "./scripts/check-skill-layout.sh"

@@ -1,61 +1,59 @@
 # Architecture
 
-dStack keeps workflow reasoning separate from mechanical repository work. Responsibilities are split between Beads, Git,
-skills, and the CLI.
-
 ## Responsibilities
 
-### Beads
+Beads is the durable work system: tasks, dependencies, claims, decisions, comments, and completion remain there. Git is
+the repository system: content, branches, worktrees, commits, and interrupted operations remain there. The target
+repository defines testing, formatting, building, and documentation validation. The host agent owns model execution and
+context isolation.
 
-Beads stores the feature workflow: plans, decisions, tasks, dependencies, gates, claims, readiness, completion, and
-workflow history.
+dStack is only the engineering method connecting those systems. It keeps semantic judgment in Agent Skills and uses
+native tools for mechanics. There is no dStack runtime, task database, readiness cache, worktree abstraction, recovery
+journal, document schema, or task-to-commit mapping.
 
-### Git
+## Skill layout
 
-Git stores the repository: source, tests, documentation, branches, worktrees, commits, and history.
-
-### Skills
-
-Skills handle semantic work. They clarify intent, review plans against the repository, implement approved tasks, assess
-close findings, and decide when a question needs user input. They use the target repository's own validation commands
-for project-specific checks.
-
-### dStack CLI
-
-The `dstack` CLI handles deterministic operations such as policy validation, worktree discovery, canonical task commits,
-feature checks, and feature-documentation validation. It reads current Beads, Git, and filesystem state for each
-invocation.
-
-## Data flow
+The repository follows the conventional multi-skill shape:
 
 ```text
-User request
-    |
-    v
-Workflow command -------- selects a stage-specific skill
-    |
-    v
-Skill ------------------- semantic decisions and user questions
-    |
-    +-- Beads CLI -------- workflow state and relationships
-    |
-    `-- dStack CLI ------- deterministic checks and repository operations
-             |
-             +-- Git and worktrees
-             +-- bounded Beads/Git evidence
-             `-- feature-document structure
+skills/
+  dstack/
+    SKILL.md
+    references/
+  setup-project/SKILL.md
+  plan/SKILL.md
+  implement/SKILL.md
+  review-plan/SKILL.md
+  audit-project/SKILL.md
 ```
 
-## Persistent information
+`dstack` is the shared prerequisite. Its `SKILL.md` owns the universal method: proportional work, focused investigation,
+authority boundaries, and evidence reuse. Its references own deeper concerns such as behavioral testing, documentation,
+review, prepared assignments, native Beads work, and optional Pi execution.
 
-| Information | Stored in |
-| --- | --- |
-| Feature workflow state and relationships | Beads |
-| Source, tests, documentation, and repository history | Git |
-| Feature workflow policy | `.beads/formulas/dstack-feature.formula.toml` and `.beads/PRIME.md` |
-| Accepted feature intent and implementation tasks | Beads feature issues |
-| Published feature documentation | `docs/src/features/<slug>/` in Git |
-| Project-specific validation behavior | Target repository tooling and documentation |
+The five task skills declare a `dstack` dependency and contain only their own transformation:
 
-Current repository documentation and accepted decisions are the source for current product guidance. Beads memory can
-provide useful context, but it is not live workflow state.
+- `setup-project`: requirements and repository context -> approved maintainable scaffold.
+- `plan`: intent or existing work -> smallest useful tracked work.
+- `implement`: selected tracked work -> delivered, verified, reviewed result.
+- `review-plan`: proposed approach -> supported revision or no-change review.
+- `audit-project`: current documentation/behavior -> bounded recommendation.
+
+The dependency metadata documents the relationship for skill installers. Each task skill also checks that its sibling
+`dstack` skill is available so agents do not silently reconstruct shared policy when dependency resolution is absent.
+
+## Scripts and native tools
+
+A skill may eventually own `scripts/` when a repeatable operation benefits from one deterministic implementation. A
+script must stay narrow and use native tools rather than mirror their state. The current skills need no bundled scripts:
+Beads already provides task operations and `bd worktree`, Git owns repository operations, and target projects own their
+checks.
+
+## Context and continuation
+
+Bounded work stays direct. Distinct research or independent review can use a fresh context with a prepared assignment
+when the isolation materially helps. The lead retains scope and integration responsibility; workers do not inherit the
+lead transcript or recursively create more workers.
+
+Continuation comes from live Beads and Git state plus concise evidence in the existing task, not from dStack-owned
+recovery data. Audit assessment is read-only and creates no tracking state until the user authorizes remediation.

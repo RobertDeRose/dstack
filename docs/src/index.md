@@ -2,11 +2,16 @@
 
 ![dStack logo](assets/img/dstack_logo.png#center)
 
-dStack helps software-engineering agents plan, review, implement, and close feature work. It combines workflow commands
-such as `/plan-feature` and `/implement` with a small CLI for deterministic operations around Beads and Git.
+dStack is a set of portable Agent Skills for project setup, planning, implementation, plan review, and project
+auditing. It gives coding agents a repeatable engineering method while leaving durable state and repository mechanics
+with the tools that already own them.
 
-Start with [Getting Started](getting-started/index.md).
+Beads owns tracked work and decisions. Git owns repository state. Target projects own validation and documentation. The
+host agent owns execution and context isolation. dStack adds no workflow database, runtime orchestrator, required
+feature lifecycle, document schema, or task-to-commit mapping.
 
-- If a workflow command stopped partway through its work, see [Interrupted Skill Recovery](recovery.md).
-- For the responsibility model and data flow, see [Architecture](architecture/index.md).
-- For exact command syntax and compatibility details, see [References](reference/index.md).
+The shared `dstack` skill provides the common method and progressive-disclosure references. The `setup-project`,
+`plan`, `implement`, `review-plan`, and `audit-project` skills depend on it and stay focused on their own outcome.
+
+Start with [Getting Started](getting-started/index.md). For the responsibility split see
+[Architecture](architecture/index.md); for earlier installations see [Compatibility](reference/compatibility.md).

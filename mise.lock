@@ -134,11 +134,6 @@ url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64"
 url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012783"
 provenance = "github-attestations"
 
-[[tools."pipx:git+https://github.com/RobertDeRose/dstack.git"]]
-version = "e02218e4162cc816ded9d7cef79ba8578af5ca0b"
-backend = "pipx:git+https://github.com/RobertDeRose/dstack.git"
-specifiers = ["latest"]
-
 [[tools.pkl]]
 version = "0.32.1"
 backend = "aqua:apple/pkl"
@@ -158,49 +153,6 @@ url_api = "https://api.github.com/repos/apple/pkl/releases/assets/487426567"
 checksum = "sha256:563eb51c9a20b16a3625464ed745c675ed9750381f2126722696a0d7cac1d9d3"
 url = "https://github.com/apple/pkl/releases/download/0.32.1/pkl-macos-aarch64"
 url_api = "https://api.github.com/repos/apple/pkl/releases/assets/487426570"
-
-[[tools.python]]
-version = "3.14.7"
-backend = "core:python"
-specifiers = ["3.14.7"]
-
-[tools.python."platforms.linux-arm64"]
-checksum = "sha256:7f0b801b0ba2c74531cd2e66ee898569cdf1f323a24383576f2a6761001e01f1"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260825/cpython-3.14.7+20260825-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
-[tools.python."platforms.linux-x64"]
-checksum = "sha256:a0f39e822fd3b96a2605f30f954acf9a2cdf91faa1385a13e24bc407a41e05ea"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260825/cpython-3.14.7+20260825-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
-[tools.python."platforms.macos-arm64"]
-checksum = "sha256:17ecb3d29c49765856370cbb47d948a24ec518be40f607362c1bbb3ebbc5c442"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260825/cpython-3.14.7+20260825-aarch64-apple-darwin-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
-[[tools.ruff]]
-version = "0.16.7"
-backend = "aqua:astral-sh/ruff"
-specifiers = ["latest"]
-
-[tools.ruff."platforms.linux-arm64"]
-checksum = "sha256:1e06b11127c28387c8066da4ce6a617a84a359591be09dbf581fbb0c3e006239"
-url = "https://github.com/astral-sh/ruff/releases/download/0.16.7/ruff-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/555530686"
-provenance = "github-attestations"
-
-[tools.ruff."platforms.linux-x64"]
-checksum = "sha256:73894c7b7c9a53fd66ed715eb3a1ec65077f316328e377057a98bdb7fcba0326"
-url = "https://github.com/astral-sh/ruff/releases/download/0.16.7/ruff-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/555530800"
-provenance = "github-attestations"
-
-[tools.ruff."platforms.macos-arm64"]
-checksum = "sha256:80221a5e0b1ae29262a74496f2ad1380c1ab52b3edd8cee13ec76d8acff406ca"
-url = "https://github.com/astral-sh/ruff/releases/download/0.16.7/ruff-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/555530669"
-provenance = "github-attestations"
 
 [[tools.rumdl]]
 version = "0.2.73"
@@ -267,34 +219,6 @@ checksum = "sha256:460b3269414d2ca26e05863908764f118bea3b4a52068081af6a3dae03c13
 url = "https://github.com/tombi-toml/tombi/releases/download/v1.5.5/tombi-cli-1.5.5-aarch64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/559313381"
 provenance = "github-attestations"
-
-[[tools.ty]]
-version = "0.0.81"
-backend = "aqua:astral-sh/ty"
-specifiers = ["latest"]
-
-[tools.ty."platforms.linux-arm64"]
-checksum = "sha256:6d7fa364dda96e47a589f6f8b5dc76ceba65f14b5b89472c3201a08968ef7876"
-url = "https://github.com/astral-sh/ty/releases/download/0.0.81/ty-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/564669701"
-provenance = "github-attestations"
-
-[tools.ty."platforms.linux-x64"]
-checksum = "sha256:d3073c4603d80a3201b058cd5c3969a2843c8abee562d34a5a80f4cf956b1adc"
-url = "https://github.com/astral-sh/ty/releases/download/0.0.81/ty-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/564669815"
-provenance = "github-attestations"
-
-[tools.ty."platforms.macos-arm64"]
-checksum = "sha256:452f3e6da350f08eac2024f997ad1a14917b91f4d6682d568fb980473d451ee3"
-url = "https://github.com/astral-sh/ty/releases/download/0.0.81/ty-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/564669675"
-provenance = "github-attestations"
-
-[[tools.uv]]
-version = "0.12.15"
-backend = "asdf:uv"
-specifiers = ["latest"]
 
 [[tools.yamlfmt]]
 version = "0.21.0"

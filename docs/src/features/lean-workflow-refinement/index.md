@@ -1,14 +1,16 @@
 # Lean workflow and documentation lifecycle
 
+> Historical design: this record describes the earlier fixed feature workflow, not the current ordinary-task skills. See
+> [current architecture](../../architecture/index.md).
+
 ## Overview
 
-This feature established dStack's current feature lifecycle: plan the requested change, review it against the
-repository, obtain human approval, implement bounded tasks, and close the completed feature. Project auditing remains a
-separate repository-wide workflow that can create a remediation feature when it finds actionable drift.
+This historical feature established an earlier fixed lifecycle: plan the requested change, review it against the
+repository, obtain human approval, implement bounded tasks, and close the completed feature. Current dStack no longer
+requires that lifecycle; this page preserves the design record that led to later simplification.
 
-The feature also defined how implementation evidence and feature documentation are published. Repository-changing tasks
-own one canonical task commit, persistent task blockers control close readiness, and feature documentation is finalized
-only after the delivered work passes close review.
+The feature also defined historical publication rules such as canonical task commits, persistent close blockers, and
+close-owned documentation finalization. Those rules are not part of the current ordinary-task skill workflow.
 
 ## User Impact
 

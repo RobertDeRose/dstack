@@ -1,56 +1,33 @@
 # Testing and validation
 
-Run the repository checks before opening or updating a pull request.
+There is no Python package or executable dStack runtime to unit-test. Validation has two distinct boundaries.
 
-## Tests
+## Mechanical repository checks
 
-Run the complete pytest suite with:
-
-```bash
-uv run pytest
-```
-
-The default pytest configuration enables `pytest-xdist` automatically. Use `-n 0` when a serial run is useful.
-
-For a narrower run:
+Run:
 
 ```bash
-uv run pytest tests/fast
-uv run pytest tests/acceptance
-```
-
-The acceptance suite requires Beads 1.2.2 or newer on `PATH`; `mise install` installs the repository's configured Beads
-version.
-
-## Linters, formatters, types, and documentation
-
-Run the repository-wide hk contract with:
-
-```bash
+mise run skills:check
 hk check -a
-```
-
-This checks the file types configured in `hk.pkl`, including Python linting and formatting, type checking, Markdown,
-structured configuration, GitHub Actions, and a clean mdBook build.
-
-Documentation can also be built directly through the repository task:
-
-```bash
 mise run docs:build
 ```
 
-## Release integrity
+These checks establish the maintained skill layout, formatting, configuration validity, and documentation
+renderability. The Skills GitHub workflow separately verifies that the public Vercel installer discovers and installs
+all six skills with their support files. None of these checks establishes that an agent follows the engineering method
+correctly.
 
-Changes that affect packaging, installation, generated assets, or release behavior should also run:
+Do not add tests that grep or parse `SKILL.md` merely to freeze wording, headings, paths, or policy sentences. The
+shared [behavioral testing guide](../../../skills/dstack/references/testing.md) applies to any future executable helper:
+test its consumer-visible behavior, not source text or private structure.
 
-```bash
-mise run release-check
-```
+## Agent evaluations
 
-The release check builds and verifies the project from a clean clone rather than relying on the current working tree.
+Representative workflow exercises live under `evals/`. They cover project setup, ordinary tracked work,
+documentation auditing, and the integrated method. Run them through the actual consuming agent and record the model,
+effort, repository state, installed skills, elapsed time, context/compaction behavior, meaningful findings, repeated
+research, and final result.
 
-## Pull-request checks
-
-GitHub Actions runs the same categories independently for pull requests: hk validation, fast behavior tests, real-Beads
-acceptance tests, and release integrity. A local change should be considered ready for review only after the relevant
-checks above pass.
+An evaluation document or fixture is not proof that the skill passed. Do not label an unrun exercise as successful. When
+a workflow run behaves poorly, reconsider the method and responsibility boundaries before adding another permanent rule
+for the observed incident.
