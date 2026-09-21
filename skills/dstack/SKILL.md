@@ -1,52 +1,77 @@
 ---
 name: dstack
-description: "Shared engineering method for dstack project setup, planning, implementation, review, and audits."
+description: "Shared engineering method and deterministic reference routing for dstack skills."
 ---
 
 # dstack
 
-Beads owns tracked work and decisions; Git owns repository state; project tools own validation; the host owns agent
-execution. dstack adds a repeatable engineering method, not another state system, lifecycle, documentation layout, or
-task-to-commit mapping. Apply KISS, YAGNI, separation of concerns, and DRY to the workflow itself.
+Beads owns tracked work and decisions. Git owns repository state. Project tools own formatting, linting, hooks, builds,
+tests, and documentation. The host owns agent execution. dstack supplies a consistent engineering workflow without
+mirroring those responsibilities in another state system.
 
-For tracked work, use Beads through its public `bd` CLI. Do not infer current task state by reading or editing `.beads`
-storage directly. If tracked work is required and `bd` is unavailable, stop and tell the user Beads is required; do not
-install or upgrade it without authorization.
+Use Beads only through the public `bd` CLI. Do not read, parse, edit, or infer current state from `.beads` storage.
+Use current accepted user intent and durable Beads decisions as workflow authority; conversation history is supporting
+context, not durable state.
 
-## Work proportionally
+Documentation is part of the delivered product. Preserve enough accepted intent, decisions, evidence locations, and
+verification expectations in Beads that a fresh session can realign without replaying the previous conversation.
 
-Handle bounded work directly. Use a fresh context when it materially improves focused investigation, independent review,
-or context isolation. When delegating, use a prepared assignment from
-[references/assignments.md](references/assignments.md) instead of passing the lead conversation. The lead keeps scope
-and integration responsibility, reconciles returned evidence, and does not routinely repeat a worker's investigation. No
-worker panel, fixed decomposition, scheduler, or parallel code writing is required. Use [Pi execution](references/pi.md)
-only after choosing that host arrangement.
+A selected skill authorizes only that skill's operation. Planning does not authorize implementation. Review does not
+authorize mutation. Implementation does not authorize commit, push, merge, publish, or deployment unless the user has
+separately authorized those actions.
 
-## Investigate and decide
+## Reference routing
 
-Start from the relevant user-facing entry point, interface, or accepted task. Follow implementation, tests,
-documentation, and decisions only as needed to answer a concrete uncertainty. Prefer focused discovery over bulk reads.
-Return conclusions with supporting locations and unresolved uncertainty rather than acquisition history. Reuse evidence
-that still describes the same state; verify disputed or load-bearing claims instead of reacquiring everything.
+Use the route for the active dstack skill exactly. Do not choose additional shared references merely because they appear
+related to the request.
 
-Current accepted intent and observed behavior outrank stale memory or historical plans. Distinguish a demonstrated
-defect or reader problem from an optional preventive improvement. Stop when the requested outcome is supported well
-enough to make the next decision; state uncovered areas instead of implying exhaustive coverage.
+### `plan`
 
-## Respect authority
+Load, in this order:
 
-Planning does not authorize implementation. Once implementation of an accepted scope is authorized, ordinary work inside
-that scope does not need repeated approval. Native readiness and review findings are evidence, not authority to commit,
-publish, deploy, install tools, clear blockers, or take another worker's claim. Ask when material intent or requested
-actions exceed the existing authorization.
+1. [Planning tools](references/planning-tools.md)
+2. [Behavioral testing](references/testing.md)
+3. [Documentation review](references/documentation.md)
 
-## Preserve useful evidence
+### `implement`
 
-Choose checks that answer the current question and report passing, failing, and unavailable evidence distinctly. Reuse
-valid results rather than repeating checks only for ceremony. For tracked work, preserve the accepted outcome, material
-discoveries, workspace/current changes, verification limits, and next action in the existing Beads record at a natural
-handoff. A fresh context rechecks live Git and Beads state and continues what remains rather than replaying the previous
-conversation.
+Load, in this order:
 
-Load only the references required by the selected skill or execution path. Report the delivered result or
-recommendation, evidence limits, remaining work, and the next useful action.
+1. [Native Beads work](references/native-work.md)
+2. [Behavioral testing](references/testing.md)
+3. [Documentation review](references/documentation.md)
+4. [Review guidance](references/review.md)
+
+### `review-plan`
+
+Load, in this order:
+
+1. [Native Beads work](references/native-work.md)
+2. [Review guidance](references/review.md)
+3. [Behavioral testing](references/testing.md)
+4. [Documentation review](references/documentation.md)
+
+### `audit-project`
+
+Load, in this order:
+
+1. [Documentation review](references/documentation.md)
+2. [Review guidance](references/review.md)
+3. [Native Beads work](references/native-work.md)
+
+### `setup-project`
+
+Load, in this order:
+
+1. [Behavioral testing](references/testing.md)
+2. [Documentation review](references/documentation.md)
+
+Then use the recipe selected by `setup-project` from its own `references/recipes/` directory.
+
+## Explicit conditional references
+
+Load [assignments](references/assignments.md) only when the active skill explicitly delegates work to another agent.
+Load [Pi execution](references/pi.md) only when the active skill explicitly uses Pi-specific execution behavior.
+
+Do not infer another workflow transition from the current skill's completion. Report the next recommended skill or
+command and stop unless the user explicitly requested that next operation.
