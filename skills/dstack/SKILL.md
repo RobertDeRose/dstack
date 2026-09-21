@@ -27,11 +27,9 @@ related to the request.
 
 ### `plan`
 
-Load, in this order:
+Load:
 
 1. [Planning tools](references/planning-tools.md)
-2. [Behavioral testing](references/testing.md)
-3. [Documentation review](references/documentation.md)
 
 ### `implement`
 
