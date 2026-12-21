@@ -5,7 +5,9 @@ depends:
   - dstack
 ---
 
-# Preflight
+# Plan
+
+## Preflight
 
 Run these checks before planning.
 
@@ -31,8 +33,6 @@ Run these checks before planning.
 If any preflight command or condition fails for any reason, stop and report exactly what failed.
 
 Do not initialize, install, upgrade, migrate, or repair Git or Beads during preflight.
-
-# Plan
 
 ## Step 1 — Confirm the user's intent
 
@@ -66,9 +66,9 @@ Do not continue to Step 2 until the user confirms your understanding.
 
 ## Step 2 — Load the shared workflow
 
-Load and follow the sibling [dstack skill](../dstack/SKILL.md).
-
-Follow its `plan` reference routing exactly.
+Load and follow the sibling [dstack skill](../dstack/SKILL.md). If it is unavailable, stop and tell the user to run
+`npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan`; do not reconstruct the shared method from
+memory. Then load [planning tools](../dstack/references/planning-tools.md).
 
 ## Step 3 — Gather the planning context
 
@@ -207,17 +207,13 @@ Do not proceed to Step 5 until the user has approved the current plan.
 
 ## Step 5 — Create durable Beads records
 
-Create durable Beads work from the approved plan using the `plan` tools loaded through dstack.
+Record the approved plan as durable Beads work using the planning tools loaded in Step 2.
 
-Use the issue type that matches the actual work:
+When the confirmed request refines existing Beads work, update the record that already owns the outcome instead of
+creating a duplicate. Preserve its ID, history, completed work, and accepted decisions. Create new records only for
+outcomes no existing record owns.
 
-| Type | Use case |
-| --- | --- |
-| `bug` | Something broken that needs fixing |
-| `task` | Bounded work such as tests, documentation, refactoring, or a feasibility spike |
-| `chore` | Maintenance such as dependencies or tooling |
-| `feature` | New functionality |
-| `epic` | A large outcome requiring independently useful child work |
+Use the issue type from the planning tools that matches the actual work.
 
 When an epic is justified because a feature is cross-cutting or the outcome requires substantial independently useful
 sub-work, give each child the issue type appropriate to that child.
@@ -247,15 +243,8 @@ After the records are created, present a compact handoff containing:
 - a short description of what was created;
 - `bd show <id> --json` as the command the user can use to inspect the work.
 
-Then recommend the next action.
-
-If the project already has established documentation, tests, and pre-commit formatting/linting:
-
-`/skill:implement <id>`
-
-If those foundations are missing and the user wants them established before implementation:
-
-`/skill:setup-project`
+Then recommend `/skill:implement <id>`, or `/skill:setup-project` first when a missing foundation noted during the
+engineering review should be established before implementation.
 
 Plan approval authorizes creation of the durable planning records only.
 

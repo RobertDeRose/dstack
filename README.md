@@ -70,10 +70,10 @@ The repository keeps its maintainer tooling and documentation even though the di
 `skills/` tree. After `mise install` and `hk install`, run:
 
 ```bash
-mise run skills:check
 hk check -a
-mise run docs:build
 ```
+
+It runs the linters, the skill layout check, and a documentation build.
 
 Human-observed workflow exercises live under `evals/`; they complement the mechanical repository checks rather than
 turning skill prose into a contract test.

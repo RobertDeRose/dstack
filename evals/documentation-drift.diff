@@ -7,6 +7,6 @@
 +Pass `--timeout 15` to override the timeout. It is measured in seconds, must be positive, and defaults to 60 seconds.
 --- a/preview.py
 +++ b/preview.py
-@@ -28 +28 @@
+@@ -34 +34 @@
 -        print("Building local preview", file=sys.stderr)
 +        print("Building local preview")

@@ -19,7 +19,3 @@ run = "mdbook build docs"
 description = "Serve the documentation site locally"
 usage = 'arg "[port]" help="Port to serve on" default="3000"'
 run = 'mdbook serve docs --port "${usage_port:-3000}"'
-
-[tasks."skills:check"]
-description = "Validate the maintained Agent Skills layout"
-run = "./scripts/check-skill-layout.sh"

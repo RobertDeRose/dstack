@@ -1,8 +1,8 @@
 # Planning tools
 
-Use this reference only after `plan` has completed its preflight and the user has confirmed the planning target.
-It contains the repository and Beads mechanics needed to create a durable plan without loading implementation-only
-claim, readiness, worktree, or completion guidance.
+Use this reference only after `plan` has completed its preflight and the user has confirmed the planning target. It
+contains the repository and Beads mechanics needed to create a durable plan without loading implementation-only claim,
+readiness, worktree, or completion guidance.
 
 ## Protect current repository state
 
@@ -38,8 +38,8 @@ issue's comments:
 bd comments <id> --json
 ```
 
-Do not inspect `.beads` storage directly. Do not claim, close, reopen, reprioritize, clear blockers, or otherwise change
-existing task state during planning unless the user explicitly requested that exact Beads mutation as part of planning.
+Do not claim, close, reopen, reprioritize, clear blockers, or otherwise change existing task state during planning
+unless the user explicitly requested that exact Beads mutation as part of planning.
 
 ## Create durable work only after plan approval
 
@@ -75,11 +75,3 @@ bd show <id> --json
 ```
 
 Verify that the stored outcome, design, acceptance, notes, type, parent relationships, and IDs match the approved plan.
-
-## Preserve only useful planning evidence
-
-Durable context should contain conclusions and evidence anchors, not a transcript of the investigation. Preserve source
-paths, public interfaces, relevant decision IDs, compatibility constraints, documentation impact, and verification
-expectations when they materially help a fresh implementation session realign.
-
-Do not duplicate the same statement across description, design, acceptance, and notes merely to make the record longer.

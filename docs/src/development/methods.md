@@ -15,10 +15,10 @@ their own investigation or review machinery.
 | OpenSpec behavior/design distinction | Observable requirements remain separate from implementation choices in ordinary Beads work. | A second specification lifecycle. |
 | Diátaxis reader needs | Shared documentation guidance follows actual reader journeys. | Treating a successful docs build or prescribed folder layout as documentation quality. |
 
-The shared method now lives directly in `skills/dstack/SKILL.md`. Deeper material is progressively disclosed from
-`skills/dstack/references/`: native Beads work, assignments, behavioral testing, documentation, review, and optional Pi
-execution. The `setup-project`, `plan`, `implement`, `review-plan`, and `audit-project` skills depend on `dstack` and
-describe only their specific input-to-output transformation.
+The shared method lives in `skills/dstack/SKILL.md`. Deeper material is progressively disclosed from
+`skills/dstack/references/`: native Beads work, planning tools, assignments, behavioral testing, documentation, review,
+and optional Pi execution. The `setup-project`, `plan`, `implement`, `review-plan`, and `audit-project` skills depend on
+`dstack` and describe only their specific input-to-output transformation.
 
 The lead retains tracked-work ownership and integration responsibility. Workers do not recursively dispatch workers or
 mutate Beads state. Code writing remains sequential inside selected scope. There is no worker registry, execution

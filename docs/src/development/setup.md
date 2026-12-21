@@ -9,13 +9,13 @@ mise install
 hk install
 ```
 
-Useful checks are:
+Run every repository check with:
 
 ```bash
-mise run skills:check
 hk check -a
-mise run docs:build
 ```
+
+See [Testing and validation](validation.md) for what it covers.
 
 The repository pins Beads for maintainers who use dStack's own Beads workflow, but contributors do not need the
 maintainer's task database to edit skills or documentation.

@@ -9,9 +9,9 @@ The Beads-native control plane made Beads the durable source of dStack workflow 
 repository content and history. dStack reads those systems directly for deterministic workflow operations instead of
 maintaining a separate state model.
 
-The feature established an earlier form of the responsibility split retained by current dStack: Beads tracks work
-and relationships, Git tracks repository state, and skills make semantic decisions. The former dStack CLI mechanics
-were later removed in favor of native tools.
+The feature established an earlier form of the responsibility split retained by current dStack: Beads tracks work and
+relationships, Git tracks repository state, and skills make semantic decisions. The former dStack CLI mechanics were
+later removed in favor of native tools.
 
 ## User Impact
 

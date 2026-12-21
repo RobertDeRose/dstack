@@ -8,7 +8,7 @@ resource installer, prompt-template aliases, and custom Git worktree helper have
 Replace Python/wheel installation with the Agent Skills CLI:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack
+npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
 For Pi, use native `/skill:*` invocation instead of the old prompt names:

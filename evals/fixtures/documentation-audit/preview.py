@@ -9,6 +9,12 @@ from pathlib import Path
 
 
 def main() -> int:
+    """Parse arguments, read the configuration, and print the preview.
+
+    Returns:
+        0 on success. Invalid arguments or configuration exit with status 2
+        through argparse instead of returning.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("config.json"))
     parser.add_argument("--timeout", type=int, default=30, help="Timeout in seconds (default: 30)")

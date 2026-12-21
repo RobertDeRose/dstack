@@ -1,84 +1,143 @@
 #!/usr/bin/env bash
+#
+# Validates the multi-skill layout under skills/.
+#
+# Skills are discovered from the filesystem, so adding or removing a skill
+# needs no change here. Skill prose is not inspected, and links to supporting
+# files are checked by the Markdown linter, not by this script.
+
 set -euo pipefail
 
-repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
-cd "$repo_root"
+# The shared skill that every other skill must declare as a dependency.
+readonly SHARED_SKILL='dstack'
 
-expected=(
-  audit-project
-  dstack
-  implement
-  plan
-  review-plan
-  setup-project
-)
+#######################################
+# Prints an error message to stderr.
+# Arguments:
+#   Message text.
+#######################################
+err() {
+  echo "error: $*" >&2
+}
 
-task_skills=(
-  audit-project
-  implement
-  plan
-  review-plan
-  setup-project
-)
+#######################################
+# Prints the YAML frontmatter of a skill file, without the --- delimiters.
+# Arguments:
+#   Path to a SKILL.md file.
+# Outputs:
+#   Frontmatter lines to stdout; nothing when the file has no frontmatter.
+#######################################
+frontmatter() {
+  awk '
+    NR == 1 && $0 == "---" { inside = 1; next }
+    inside && $0 == "---" { exit }
+    inside { print }
+  ' "$1"
+}
 
-if [[ -e SKILL.md ]]; then
-  echo "error: root SKILL.md would obscure the sibling multi-skill layout" >&2
-  exit 1
-fi
+#######################################
+# Prints the value of a scalar frontmatter field, without surrounding quotes.
+# Arguments:
+#   Path to a SKILL.md file.
+#   Field name.
+# Outputs:
+#   The value to stdout; nothing when the field is absent or empty.
+#######################################
+frontmatter_field() {
+  frontmatter "$1" \
+    | sed -n "s/^$2:[[:space:]]*//p" \
+    | sed -e 's/^"\(.*\)"$/\1/' -e 's/[[:space:]]*$//'
+}
 
-mapfile -t actual < <(find skills -mindepth 2 -maxdepth 2 -name SKILL.md -print | sed -E 's#^skills/([^/]+)/SKILL\.md$#\1#' | sort)
-mapfile -t wanted < <(printf '%s\n' "${expected[@]}" | sort)
-
-if [[ "${actual[*]}" != "${wanted[*]}" ]]; then
-  echo "error: discovered skill directories do not match the maintained set" >&2
-  printf 'expected: %s\n' "${wanted[*]}" >&2
-  printf 'actual:   %s\n' "${actual[*]}" >&2
-  exit 1
-fi
-
-for skill in "${expected[@]}"; do
-  file="skills/$skill/SKILL.md"
-  name=$(awk 'BEGIN { in_frontmatter=0 } NR == 1 && $0 == "---" { in_frontmatter=1; next } in_frontmatter && $0 == "---" { exit } in_frontmatter && /^name:[[:space:]]*/ { sub(/^name:[[:space:]]*/, ""); print; exit }' "$file")
-  description=$(awk 'BEGIN { in_frontmatter=0 } NR == 1 && $0 == "---" { in_frontmatter=1; next } in_frontmatter && $0 == "---" { exit } in_frontmatter && /^description:[[:space:]]*/ { sub(/^description:[[:space:]]*/, ""); print; exit }' "$file")
-
-  if [[ "$name" != "$skill" ]]; then
-    echo "error: $file declares name '$name', expected '$skill'" >&2
-    exit 1
-  fi
-  if [[ -z "$description" ]]; then
-    echo "error: $file is missing a frontmatter description" >&2
-    exit 1
-  fi
-done
-
-for skill in "${task_skills[@]}"; do
-  file="skills/$skill/SKILL.md"
-  if ! awk '
-    BEGIN { in_frontmatter=0; in_depends=0; found=0 }
-    NR == 1 && $0 == "---" { in_frontmatter=1; next }
-    in_frontmatter && $0 == "---" { exit }
-    in_frontmatter && /^depends:[[:space:]]*$/ { in_depends=1; next }
-    in_frontmatter && in_depends && /^[[:space:]]*-[[:space:]]+dstack[[:space:]]*$/ { found=1 }
-    in_frontmatter && in_depends && /^[^[:space:]]/ { in_depends=0 }
+#######################################
+# Checks whether a skill lists the shared skill under its depends field.
+# Arguments:
+#   Path to a SKILL.md file.
+# Returns:
+#   0 if the dependency is declared, non-zero otherwise.
+#######################################
+depends_on_shared_skill() {
+  frontmatter "$1" | awk -v shared="${SHARED_SKILL}" '
+    /^depends:[[:space:]]*$/ { in_depends = 1; next }
+    /^[^[:space:]]/ { in_depends = 0 }
+    in_depends && $1 == "-" && $2 == shared && NF == 2 { found = 1 }
     END { exit(found ? 0 : 1) }
-  ' "$file"; then
-    echo "error: $file must declare dstack as a dependency" >&2
-    exit 1
+  '
+}
+
+#######################################
+# Validates one skill directory.
+# Arguments:
+#   Skill directory, such as skills/plan.
+# Outputs:
+#   One error line to stderr per problem found.
+# Returns:
+#   0 if the skill is valid, 1 otherwise.
+#######################################
+check_skill() {
+  local dir="$1"
+  local skill="${dir##*/}"
+  local file="${dir}/SKILL.md"
+  local name
+  local status=0
+
+  if [[ ! -f "${file}" ]]; then
+    err "${dir} has no SKILL.md"
+    return 1
   fi
-done
 
-for reference in assignments documentation native-work pi review testing; do
-  test -f "skills/dstack/references/$reference.md" || {
-    echo "error: missing shared reference skills/dstack/references/$reference.md" >&2
-    exit 1
-  }
-done
+  # The installer identifies a skill by its frontmatter name, so a name that
+  # differs from the directory installs under an unexpected path.
+  name="$(frontmatter_field "${file}" name)"
+  if [[ "${name}" != "${skill}" ]]; then
+    err "${file} declares name '${name}', expected '${skill}'"
+    status=1
+  fi
+  if [[ -z "$(frontmatter_field "${file}" description)" ]]; then
+    err "${file} is missing a frontmatter description"
+    status=1
+  fi
+  if [[ "${skill}" != "${SHARED_SKILL}" ]] \
+    && ! depends_on_shared_skill "${file}"; then
+    err "${file} must declare ${SHARED_SKILL} as a dependency"
+    status=1
+  fi
+  return "${status}"
+}
 
-for recipe in python-cli python-http-api rust-cli; do
-  test -f "skills/setup-project/references/recipes/$recipe.md" || {
-    echo "error: missing setup-project recipe $recipe" >&2
-    exit 1
-  }
-done
+#######################################
+# Validates every skill directory in the repository.
+# Outputs:
+#   Errors to stderr, or a one-line summary to stdout on success.
+# Returns:
+#   0 if the layout is valid, 1 otherwise.
+#######################################
+main() {
+  local dir
+  local count=0
+  local status=0
 
-printf 'Validated %d installable skills and shared support files.\n' "${#expected[@]}"
+  cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+  if [[ -e SKILL.md ]]; then
+    err "root SKILL.md would obscure the sibling multi-skill layout"
+    status=1
+  fi
+  if [[ ! -f "skills/${SHARED_SKILL}/SKILL.md" ]]; then
+    err "missing shared skill skills/${SHARED_SKILL}/SKILL.md"
+    status=1
+  fi
+
+  for dir in skills/*/; do
+    [[ -d "${dir}" ]] || continue
+    check_skill "${dir%/}" || status=1
+    count=$((count + 1))
+  done
+
+  if ((status != 0)); then
+    return 1
+  fi
+  echo "Validated ${count} installable skills."
+}
+
+main "$@"

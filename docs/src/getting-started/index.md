@@ -7,28 +7,29 @@ dStack uses the standard Agent Skills repository layout. There is no Python pack
 Install from GitHub with the Agent Skills CLI:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack
+npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
 For a global Pi installation without prompts:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack -g -a pi --skill '*' -y
+npx skills@latest add RobertDeRose/dstack --agent pi --global --skill '*' --yes
 ```
 
 The task skills declare `dstack` as a dependency. Installers that do not resolve that metadata must install the shared
 skill explicitly with a selected task skill:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack -g -a pi --skill dstack --skill plan -y
+npx skills@latest add RobertDeRose/dstack --agent pi --global --skill dstack --skill plan --yes
 ```
 
 The installed directories are ordinary Agent Skills. No install step initializes Beads, changes Git hooks, writes target
 project policy, or creates work.
 
-Tracked planning and implementation require the public `bd` CLI. Use the project's existing Beads version and follow
-Beads' own migration instructions when an upgrade is intentionally required; dStack does not install or upgrade Beads as
-a side effect of a task.
+Tracked planning and implementation require the public `bd` CLI and an initialized Beads workspace. `plan` requires
+Beads 1.2.2 or newer and stops when `bd` is missing, older, or not initialized for the repository. Follow Beads' own
+migration instructions when an upgrade is intentionally required; dStack does not install, upgrade, or initialize Beads
+as a side effect of a task.
 
 ## Use the native skill command
 
@@ -48,8 +49,10 @@ For tracked feature work, for example:
 /skill:plan Add --verbose to the existing CLI, preserve its default output, and update its tests and README usage.
 ```
 
-The `plan` skill loads the shared `dstack` method, investigates only material uncertainty, and records the smallest
-useful native Beads work. Planning does not implement the change. After approving the recorded scope, invoke:
+The `plan` skill first restates the request and waits for you to confirm or correct it. It then loads the shared
+`dstack` method, investigates only what the confirmed request needs, and presents a concise plan. Beads records are
+created, or existing ones updated, only after you approve that plan. Planning does not implement the change. To
+implement the recorded work, invoke:
 
 ```text
 /skill:implement <task-id>
@@ -64,8 +67,8 @@ those relationships are useful. There is no mandatory plan/review/approval/imple
 
 ## Beads and worktrees
 
-When explicitly creating tracked work and no healthy Beads workspace exists, the planning guidance uses native
-`bd init`. It does not install dStack policy into the target repository.
+The skills do not initialize Beads on their own. Run native `bd init` in the repository before planning tracked work, or
+ask the agent explicitly to initialize it. dStack installs no policy into the target repository.
 
 When worktree isolation materially helps implementation, use Beads' native worktree support:
 

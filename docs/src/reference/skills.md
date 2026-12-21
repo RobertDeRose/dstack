@@ -6,7 +6,7 @@ The repository exposes six sibling Agent Skills under `skills/`.
 | --- | --- |
 | `dstack` | Shared engineering method and progressive-disclosure references. |
 | `setup-project` | Recommend and scaffold a small maintainable project setup after approval. |
-| `plan` | Ground intent and record the smallest useful Beads work. |
+| `plan` | Confirm intent, build the smallest complete plan, and record it in Beads after approval. |
 | `implement` | Deliver selected work through verification, documentation, and review. |
 | `review-plan` | Review an existing plan and recommend the smallest useful revision. |
 | `audit-project` | Assess documentation/behavior and recommend bounded corrections. |
@@ -28,13 +28,13 @@ For Pi, the Agent Skills CLI knows the project location `.pi/skills/` and global
 global installation of all dStack skills is:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack -g -a pi --skill '*' -y
+npx skills@latest add RobertDeRose/dstack --agent pi --global --skill '*' --yes
 ```
 
 A selected installation is:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack -g -a pi --skill dstack --skill audit-project -y
+npx skills@latest add RobertDeRose/dstack --agent pi --global --skill dstack --skill audit-project --yes
 ```
 
 Pi invokes installed skills natively as `/skill:<name>`. dStack does not ship prompt-template aliases because native

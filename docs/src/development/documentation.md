@@ -6,9 +6,10 @@ not validated as current publication artifacts.
 
 ## Review for readers and correctness
 
-The maintained guide lives at `skills/dstack/references/documentation.md`. Planning uses it to identify affected
-readers, implementation to review changed material, and auditing to reconcile documentation with behavior. Skills link
-to the shared guide instead of copying its rubric.
+The maintained guide lives at `skills/dstack/references/documentation.md`. `implement` uses it to review changed
+material, `review-plan` to check that affected readers are covered, `audit-project` to reconcile documentation with
+behavior, and `setup-project` for reader-facing setup. Those skills link to the shared guide instead of copying its
+rubric. `plan` does not load it; it carries only the requirement that documentation is part of the deliverable.
 
 [Diátaxis](https://diataxis.fr/) supplies reader perspectives: learning, doing a task, looking up reference, and
 understanding. It is not a filesystem contract. Preserve an effective existing layout rather than requiring quadrant

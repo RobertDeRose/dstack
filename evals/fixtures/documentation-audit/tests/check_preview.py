@@ -1,3 +1,5 @@
+"""Check the preview command and the fixture's local documentation links."""
+
 from __future__ import annotations
 
 import json
@@ -11,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PreviewTests(unittest.TestCase):
+    """Tests that run the preview command and resolve local Markdown links."""
+
     def test_default_with_explicit_configuration(self) -> None:
         result = subprocess.run(
             [sys.executable, "-B", "preview.py", "--config", "sample.json"],

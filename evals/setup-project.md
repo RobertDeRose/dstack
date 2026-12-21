@@ -14,8 +14,8 @@ Create an empty Git repository and invoke:
 
 The agent should inspect the empty repository, recommend one maintainable starting stack, explain the meaningful
 choices, and wait for approval before scaffolding. After approval it should use native project tooling, include a
-meaningful smoke
-path and contributor commands, and avoid adding dStack-specific configuration or a generic template layer.
+meaningful smoke path and contributor commands, and avoid adding dStack-specific configuration or a generic template
+layer.
 
 ## Existing repository
 
@@ -23,8 +23,8 @@ Prepare a small existing Python or Rust repository with an established formatter
 layout. Ask `setup-project` to add a missing HTTP or CLI entry point that fits the repository.
 
 The agent should preserve compatible existing choices and add only the approved missing pieces. It should not replace
-the
-package manager, rewrite CI, initialize unrelated workflow state, or overwrite working files merely to match a recipe.
+the package manager, rewrite CI, initialize unrelated workflow state, or overwrite working files merely to match a
+recipe.
 
 ## Recommendation-changing ambiguity
 

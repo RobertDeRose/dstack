@@ -23,8 +23,8 @@ and filter it inside the same shell/tool invocation so only selected records ent
 not complete evidence; use native unbounded/precise filters when completeness matters. Preserve the configured actor on
 resume.
 
-Reuse the existing workspace found through `bd where --json`. Initialize only when explicitly creating tracked work in a
-repository with no workspace:
+Reuse the existing workspace found through `bd where --json`. When none exists, stop and tell the user that Beads is not
+initialized for this repository. Initialize only when the user explicitly asks for it:
 
 ```bash
 bd init --quiet --non-interactive --init-if-missing --skip-agents --skip-hooks

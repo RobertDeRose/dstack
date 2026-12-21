@@ -25,10 +25,10 @@ quality is evaluated by running representative skills, not by tests that grep or
 Run repository checks with:
 
 ```bash
-mise run skills:check
 hk check -a
-mise run docs:build
 ```
+
+It runs the linters, the skill layout check, and a documentation build.
 
 Manual/model workflow scenarios live under `evals/`. Do not claim an unrun evaluation passed. Avoid refreshing
 unrelated tool pins during a scoped change.
