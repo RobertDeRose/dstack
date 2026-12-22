@@ -29,7 +29,7 @@ skills/
 
 `dstack` is the shared prerequisite. Its `SKILL.md` owns the universal method: proportional work, focused investigation,
 authority boundaries, and evidence reuse. Its references own deeper concerns such as behavioral testing, documentation,
-review, prepared assignments, native Beads work, planning tools, and optional Pi execution.
+review, prepared assignments, native Beads work, and planning tools.
 
 The five task skills declare a `dstack` dependency and contain only their own transformation:
 

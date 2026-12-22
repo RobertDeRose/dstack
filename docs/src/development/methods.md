@@ -16,9 +16,9 @@ their own investigation or review machinery.
 | Diátaxis reader needs | Shared documentation guidance follows actual reader journeys. | Treating a successful docs build or prescribed folder layout as documentation quality. |
 
 The shared method lives in `skills/dstack/SKILL.md`. Deeper material is progressively disclosed from
-`skills/dstack/references/`: native Beads work, planning tools, assignments, behavioral testing, documentation, review,
-and optional Pi execution. The `setup-project`, `plan`, `implement`, `review-plan`, and `audit-project` skills depend on
-`dstack` and describe only their specific input-to-output transformation.
+`skills/dstack/references/`: native Beads work, planning tools, assignments, behavioral testing, documentation, and
+review. The `setup-project`, `plan`, `implement`, `review-plan`, and `audit-project` skills depend on `dstack` and
+describe only their specific input-to-output transformation.
 
 The lead retains tracked-work ownership and integration responsibility. Workers do not recursively dispatch workers or
 mutate Beads state. Code writing remains sequential inside selected scope. There is no worker registry, execution
@@ -39,17 +39,11 @@ Method sources inspected for this adaptation:
   [writing good tests](https://github.com/obra/superpowers/blob/5bf4e78011075bcfc0dc295f0724994cd123ee71/skills/test-driven-development/writing-good-tests.md),
   and
   [review reception](https://github.com/obra/superpowers/blob/5bf4e78011075bcfc0dc295f0724994cd123ee71/skills/receiving-code-review/SKILL.md).
-- Pi at `b7f788194971a2397526f17aa836881d77394df5`:
-  [CLI documentation](https://github.com/earendil-works/pi/blob/b7f788194971a2397526f17aa836881d77394df5/packages/coding-agent/README.md#cli-reference)
-  and
-  [resource loading](https://github.com/earendil-works/pi/blob/b7f788194971a2397526f17aa836881d77394df5/packages/coding-agent/src/core/resource-loader.ts).
 - OpenSpec at `bae58cf61479986431bb798acbe5a688a591c18c`:
   [behavior/design schema](https://github.com/Fission-AI/OpenSpec/blob/bae58cf61479986431bb798acbe5a688a591c18c/schemas/spec-driven/schema.yaml).
 
 This is newly written integration guidance, not vendored upstream runtimes. It deliberately omits upstream ledgers,
-fixed worker counts, mandatory reviewer panels, broad autonomy policies, and required completion ceremonies. Native Pi
-print mode is an optional use of an existing host, not a dStack orchestrator or a claim that all Pi versions expose the
-same flags.
+fixed worker counts, mandatory reviewer panels, broad autonomy policies, and required completion ceremonies.
 
 ## Evaluate before expanding
 

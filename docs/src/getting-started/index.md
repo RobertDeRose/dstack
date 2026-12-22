@@ -10,17 +10,17 @@ Install from GitHub with the Agent Skills CLI:
 npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
-For a global Pi installation without prompts:
+For a user-level installation for one harness, without prompts:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --agent pi --global --skill '*' --yes
+npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*' --yes
 ```
 
 The task skills declare `dstack` as a dependency. Installers that do not resolve that metadata must install the shared
 skill explicitly with a selected task skill:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --agent pi --global --skill dstack --skill plan --yes
+npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill dstack --skill plan --yes
 ```
 
 The installed directories are ordinary Agent Skills. No install step initializes Beads, changes Git hooks, writes target
@@ -31,32 +31,30 @@ Beads 1.2.2 or newer and stops when `bd` is missing, older, or not initialized f
 migration instructions when an upgrade is intentionally required; dStack does not install, upgrade, or initialize Beads
 as a side effect of a task.
 
-## Use the native skill command
+## Invoke a skill
 
-Pi registers installed skills as `/skill:<name>` commands. For a new or lightly initialized repository, start with an
-optional setup recommendation:
+How a skill is invoked depends on the harness: some register a command for each installed skill, and others load a skill
+when a request names it. The examples below show only the request given to the named skill.
+
+For a new or lightly initialized repository, start with an optional setup recommendation from `setup-project`:
 
 ```text
-/skill:setup-project Build a small Python CLI for local inventory inspection.
+Build a small Python CLI for local inventory inspection.
 ```
 
 `setup-project` inspects first and scaffolds only after the proposed stack is approved. It uses native language and
 package-manager tools rather than a dStack template engine.
 
-For tracked feature work, for example:
+For tracked feature work, give `plan` a request, for example:
 
 ```text
-/skill:plan Add --verbose to the existing CLI, preserve its default output, and update its tests and README usage.
+Add --verbose to the existing CLI, preserve its default output, and update its tests and README usage.
 ```
 
 The `plan` skill first restates the request and waits for you to confirm or correct it. It then loads the shared
 `dstack` method, investigates only what the confirmed request needs, and presents a concise plan. Beads records are
 created, or existing ones updated, only after you approve that plan. Planning does not implement the change. To
-implement the recorded work, invoke:
-
-```text
-/skill:implement <task-id>
-```
+implement the recorded work, invoke the `implement` skill with the task ID.
 
 The implementation skill resumes/claims the selected work through Beads, uses an appropriate current workspace, delivers
 the accepted outcome, runs project-owned checks, updates affected documentation, reviews the final result, and records
@@ -83,16 +81,12 @@ discard interrupted Git state.
 
 ## Optional review and audit
 
-Review an existing plan when independent scrutiny is useful:
+Review an existing plan when independent scrutiny is useful by invoking `review-plan` with the task or group ID.
+
+Audit current documentation and behavior without modifying the project by giving `audit-project` a scope:
 
 ```text
-/skill:review-plan <task-or-group-id>
-```
-
-Audit current documentation and behavior without modifying the project:
-
-```text
-/skill:audit-project Assess the MQTT API documentation against the implementation and accepted decisions.
+Assess the MQTT API documentation against the implementation and accepted decisions.
 ```
 
 An audit recommends the smallest justified correction. Approved remediation carries the existing evidence into tracked

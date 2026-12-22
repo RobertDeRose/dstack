@@ -47,4 +47,4 @@ Return supported findings and locations, evidence gaps, and a recommended action
 ```
 
 For optional plan review, substitute the proposed approach and evidence still needed for the unwritten implementation.
-Use [review guidance](review.md) for technical judgment and [Pi execution](pi.md) for native invocation details.
+Use [review guidance](review.md) for technical judgment and the host's own mechanism to run the assignment.

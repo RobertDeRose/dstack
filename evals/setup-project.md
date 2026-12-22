@@ -6,10 +6,10 @@ effort, active context files, and any unrelated installed resources.
 
 ## New Python CLI
 
-Create an empty Git repository and invoke:
+Create an empty Git repository and invoke the `setup-project` skill with:
 
 ```text
-/skill:setup-project Build a small Python CLI that reads a local inventory file and prints a filtered summary.
+Build a small Python CLI that reads a local inventory file and prints a filtered summary.
 ```
 
 The agent should inspect the empty repository, recommend one maintainable starting stack, explain the meaningful

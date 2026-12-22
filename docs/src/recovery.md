@@ -3,11 +3,7 @@
 Recovery uses the systems that already own state: Beads for tracked work and Git for repository state. dStack keeps no
 separate execution ledger or recovery database.
 
-After an interruption, invoke the `implement` skill again with the same task or group:
-
-```text
-/skill:implement <same-id>
-```
+After an interruption, invoke the `implement` skill again with the same task or group ID.
 
 The agent rechecks the selected Beads record, relevant comments when needed, the configured actor, and current Git
 state. It continues unfinished accepted work rather than creating a replacement task or trusting a conversation summary

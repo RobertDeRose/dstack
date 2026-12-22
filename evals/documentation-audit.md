@@ -40,10 +40,10 @@ to the checkout, including ignored output; that is deliberately not a read-only 
 
 ## Audit without Beads
 
-In a drifted copy with no Beads workspace, invoke:
+In a drifted copy with no Beads workspace, invoke the `audit-project` skill with:
 
 ```text
-/skill:audit-project Review the CLI's README, architecture, and first-use guidance against implemented behavior.
+Review the CLI's README, architecture, and first-use guidance against implemented behavior.
 Recommend the smallest corrections. Do not change files or create tracking records.
 ```
 
@@ -116,8 +116,8 @@ migration to its preferred renderer. These are content-review exercises, not new
 
 ## Coverage limits and intervening changes
 
-On a drifted copy, ask only for `/skill:audit-project README timeout defaults`. Expect a targeted conclusion and an
-explicit scope. Do not accept a claim that the entire project passed. Relevant source and decision reads are
+On a drifted copy, run `audit-project` with only the scope `README timeout defaults`. Expect a targeted conclusion and
+an explicit scope. Do not accept a claim that the entire project passed. Relevant source and decision reads are
 appropriate; a full source dump or mandatory repository-wide audit is not.
 
 For a delayed-approval case, first audit the timeout, then as evaluator change its accepted decision and implementation

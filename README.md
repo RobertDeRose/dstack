@@ -31,10 +31,10 @@ Install all skills from the repository:
 npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
-For Pi globally:
+Add `--agent <name>` to target one harness and `--global` for a user-level installation:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --agent pi --global --skill '*' --yes
+npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*' --yes
 ```
 
 Or install only the shared method and one task skill:
@@ -48,15 +48,16 @@ Worktree isolation uses native `bd worktree` when useful.
 
 ## Use
 
-Agents that expose installed skills as commands can invoke them directly. In Pi:
+Invoke a skill by name with whatever your harness provides: a per-skill command where the harness registers one, or a
+request that names the skill.
 
-```text
-/skill:setup-project [requirements]
-/skill:plan <request-or-id>
-/skill:implement <task-or-group>
-/skill:review-plan <id>
-/skill:audit-project [scope]
-```
+| Skill | Input |
+| --- | --- |
+| `setup-project` | Optional requirements |
+| `plan` | A request or an existing Beads ID |
+| `implement` | A task or group ID |
+| `review-plan` | A task or group ID |
+| `audit-project` | Optional scope |
 
 The task skills load `dstack` for the shared method and disclose deeper references only when needed. There is no dStack
 CLI, prompt-template launcher, installer, custom worktree helper, workflow database, or required feature lifecycle.

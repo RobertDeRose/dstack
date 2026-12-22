@@ -13,9 +13,7 @@ Run these checks before planning.
 
 1. Did the user provide a request?
 
-   If not, stop and show:
-
-   `/skill:plan <provide your requested changes here>`
+   If not, stop and ask the user to invoke the `plan` skill with the change they want.
 
 2. Run `git rev-parse --show-toplevel`.
 
@@ -176,8 +174,8 @@ If the repository lacks any of these project-wide foundations:
 - tests;
 - pre-commit hooks for formatting and linting;
 
-do not silently add them to an unrelated plan. Note the missing foundation separately and recommend
-`/skill:setup-project` before `/skill:implement` if the user wants those conventions established first.
+do not silently add them to an unrelated plan. Note the missing foundation separately and recommend the `setup-project`
+skill before the `implement` skill if the user wants those conventions established first.
 
 Remove unnecessary work from the plan before presenting it.
 
@@ -243,8 +241,8 @@ After the records are created, present a compact handoff containing:
 - a short description of what was created;
 - `bd show <id> --json` as the command the user can use to inspect the work.
 
-Then recommend `/skill:implement <id>`, or `/skill:setup-project` first when a missing foundation noted during the
-engineering review should be established before implementation.
+Then recommend the `implement` skill with the primary ID, or the `setup-project` skill first when a missing foundation
+noted during the engineering review should be established before implementation.
 
 Plan approval authorizes creation of the durable planning records only.
 

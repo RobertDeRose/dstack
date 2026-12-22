@@ -11,15 +11,8 @@ Replace Python/wheel installation with the Agent Skills CLI:
 npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
-For Pi, use native `/skill:*` invocation instead of the old prompt names:
-
-```text
-/skill:setup-project
-/skill:plan
-/skill:implement
-/skill:review-plan
-/skill:audit-project
-```
+Invoke the skills by name through your harness instead of the old prompt names: `setup-project`, `plan`, `implement`,
+`review-plan`, and `audit-project`.
 
 Remove old managed prompt/skill copies with the mechanism that originally installed them or by reviewing and deleting
 only resources you know came from the earlier dStack installer. Do not delete unrelated user skills or prompt files.

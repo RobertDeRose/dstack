@@ -25,16 +25,16 @@ jobs:
           package-manager-cache: false
       - name: Discover skills through the public installer
         run: npx --yes skills@1.7.0 add . --list
-      - name: Install all skills for Pi
+      - name: Install all skills for every supported agent
         shell: bash
         run: |
           set -euo pipefail
           temp=$(mktemp -d)
           trap 'rm -rf "$temp"' EXIT
           cd "$temp"
-          npx --yes skills@1.7.0 add "$GITHUB_WORKSPACE" --skill '*' --agent pi --copy --yes
+          npx --yes skills@1.7.0 add "$GITHUB_WORKSPACE" --skill '*' --agent '*' --copy --yes
           for skill in dstack setup-project plan implement review-plan audit-project; do
-            test -f ".pi/skills/$skill/SKILL.md"
+            test -f ".agents/skills/$skill/SKILL.md"
           done
-          test -f .pi/skills/dstack/references/testing.md
-          test -f .pi/skills/setup-project/references/recipes/python-cli.md
+          test -f .agents/skills/dstack/references/testing.md
+          test -f .agents/skills/setup-project/references/recipes/python-cli.md

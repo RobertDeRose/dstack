@@ -19,8 +19,8 @@ Handle bounded work directly. Use a fresh context when it materially improves fo
 or context isolation. When delegating, use a prepared assignment from
 [references/assignments.md](references/assignments.md) instead of passing the lead conversation. The lead keeps scope
 and integration responsibility, reconciles returned evidence, and does not routinely repeat a worker's investigation. No
-worker panel, fixed decomposition, scheduler, or parallel code writing is required. Use [Pi execution](references/pi.md)
-only after choosing that host arrangement.
+worker panel, fixed decomposition, scheduler, or parallel code writing is required. Run a fresh context through the
+host's own mechanism, such as a subagent tool or a separate session; dstack ships no launcher.
 
 ## Investigate and decide
 

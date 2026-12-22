@@ -24,21 +24,22 @@ Dependency metadata describes the relationship, but a consumer must not assume e
 Each dependent skill therefore checks for its sibling `dstack/SKILL.md` before acting. Installers without dependency
 resolution should install `dstack` and the selected task skill together.
 
-For Pi, the Agent Skills CLI knows the project location `.pi/skills/` and global location `~/.pi/agent/skills/`. A
-global installation of all dStack skills is:
+The Agent Skills CLI installs into each harness's own skills location. Without `--agent` it installs for the harnesses
+it detects; `--agent <name>` selects one, and `--global` installs at user level. A user-level installation of all dStack
+skills for one harness is:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --agent pi --global --skill '*' --yes
+npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*' --yes
 ```
 
 A selected installation is:
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --agent pi --global --skill dstack --skill audit-project --yes
+npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill dstack --skill audit-project --yes
 ```
 
-Pi invokes installed skills natively as `/skill:<name>`. dStack does not ship prompt-template aliases because native
-skill expansion already supplies the selected skill's body and location to the model.
+Each harness invokes installed skills in its own way. dStack ships no prompt-template aliases or launcher; the skills
+refer to each other by name and leave invocation syntax to the harness.
 
 Supporting files remain under the owning skill. Shared references belong to `skills/dstack/references/`; deterministic
 helpers, if later justified, belong in the `scripts/` directory of the skill whose operation they implement.

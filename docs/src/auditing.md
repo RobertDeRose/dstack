@@ -1,10 +1,10 @@
 # Audit documentation and behavior
 
 Use the `audit-project` skill when the goal is to assess current documentation and behavior before deciding whether to
-change anything:
+change anything. Give it a scope, for example:
 
 ```text
-/skill:audit-project CLI usage, configuration defaults, and first-run instructions
+CLI usage, configuration defaults, and first-run instructions
 ```
 
 The skill loads the shared `dstack` method and documentation-review guidance. Assessment is read-only by default: it
