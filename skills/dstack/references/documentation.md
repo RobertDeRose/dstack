@@ -1,14 +1,14 @@
 # Documentation review
 
-Use only the parts relevant to the current reader and change; this is working guidance, not a required report format.
-Keep current user guidance and an explanation of architecture appropriate to the project. Beads history and agent memory
-explain earlier work, but do not replace documentation someone can use without the original conversation.
+Use only the parts relevant to the current reader and change. Keep current user guidance and an explanation of
+architecture appropriate to the project. Beads history and agent memory explain earlier work, but do not replace
+documentation someone can use without the original conversation.
 
 ## Reader needs
 
 [Diátaxis](https://diataxis.fr/) distinguishes tutorials, how-to guides, reference, and explanation. Apply those
-perspectives to actual reader needs rather than imposing directories, headings, a site generator, or four new pages. A
-useful README can be sufficient. Preserve working navigation and improve content where it fails its reader.
+perspectives to actual reader needs within the project's existing structure; a useful README can be sufficient. Preserve
+working navigation and improve content where it fails its reader.
 
 - **Learning:** can a newcomer complete a meaningful first example from the stated starting point? Check prerequisites,
   working directory, inputs, commands, expected results, and safe cleanup. Do not require knowledge introduced later.
@@ -20,8 +20,8 @@ useful README can be sufficient. Preserve working navigation and improve content
   tradeoffs? Keep rationale near the architecture it explains; link to accepted decisions instead of copying history.
 
 For planning, identify affected readers and existing pages or examples. During implementation, update and exercise that
-material alongside the behavior. For an audit, follow the requested reader journeys and assess their evidence. Do not
-turn an implementation review into an unrelated project-wide documentation rewrite.
+material alongside the behavior. For an audit, follow the requested reader journeys and assess their evidence. An
+implementation review covers the documentation its change affects.
 
 ## Agreement with behavior
 
@@ -49,19 +49,16 @@ still fix files, write caches, start services, install tools, or contact deploye
 modes. Put generated output and caches outside the checkout when that makes the command safe; output redirection alone
 will not contain other effects. Use an explicitly authorized disposable checkout for mutation-prone examples or builds.
 Do not stash or reset the user's work to make a check run. If the effects cannot be contained or authorized, inspect the
-source instead and report that the behavior was not executed. Never treat a documented deployment command as approval to
-deploy, install dependencies, access production data, or publish anything.
+source instead and report that the behavior was not executed.
 
 ## Evidence and recommendations
 
 Explain the expectation, observation, reader impact, smallest justified correction, and any remaining choice in ordinary
-prose. Group findings that share a cause. Present recommendations by practical impact, not a required scoring system.
-Distinguish a confirmed discrepancy, a usability gap, and an unverified suspicion; do not present them as equal
-evidence.
+prose. Group findings that share a cause. Present recommendations by practical impact. Distinguish a confirmed
+discrepancy, a usability gap, and an unverified suspicion.
 
-State the inspected scope, actual checks and results, and what was not covered. A sampled review is not exhaustive. A
-check that could not run is unavailable, not passed. If no supported discrepancy was found, say so for the inspected
-scope; do not create empty documentation or remediation records simply to produce an output.
+State the inspected scope, actual checks and results, and what was not covered. A sampled review is not exhaustive. If
+no supported discrepancy was found, say so for the inspected scope.
 
 ## Sources
 

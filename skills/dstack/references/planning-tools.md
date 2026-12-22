@@ -1,8 +1,7 @@
 # Planning tools
 
-Use this reference only after `plan` has completed its preflight and the user has confirmed the planning target. It
-contains the repository and Beads mechanics needed to create a durable plan without loading implementation-only claim,
-readiness, worktree, or completion guidance.
+Use this reference after `plan` has completed its preflight and the user has confirmed the intent. It holds the
+repository and Beads mechanics for creating a durable plan.
 
 ## Protect current repository state
 
@@ -12,34 +11,17 @@ Capture the current Git state before repository research:
 git status --short --branch
 ```
 
-Treat existing tracked modifications and untracked files as user state. Planning is information gathering only; do not
-edit, stage, discard, reformat, or clean repository files while building the plan.
+Planning is information gathering only: existing modifications and untracked files belong to the user, and repository
+files stay as they are while the plan is built.
 
-Use focused repository discovery. Prefer exact paths and symbols supplied by the user, then targeted `rg`, `git grep`,
-`git log`, `git show`, or project-native inspection commands. Avoid broad recursive listings, generated build trees,
-dependency directories, and historical searches unless they answer a concrete planning question.
+Inspect project-owned validation commands and configuration without running full builds or test suites. Run a focused
+safe check only when its result is needed to determine scope, feasibility, compatibility, or the verification plan.
 
-Inspect project-owned validation commands and configuration, but do not run full builds or test suites merely to create
-a plan. Run a focused safe check only when its result is needed to determine scope, feasibility, compatibility, or the
-correct verification plan.
+## Read existing Beads work
 
-## Read Beads through the public CLI
-
-When the user references an existing Beads ID, start with:
-
-```bash
-bd show <id> --json
-```
-
-If its returned metadata shows comments and those comments may contain decisions needed for the plan, read only that
-issue's comments:
-
-```bash
-bd comments <id> --json
-```
-
-Do not claim, close, reopen, reprioritize, clear blockers, or otherwise change existing task state during planning
-unless the user explicitly requested that exact Beads mutation as part of planning.
+When the user references an existing Beads ID, read it with `bd show <id> --json`, and read its comments with
+`bd comments <id> --json` when they may hold decisions the plan needs. Planning leaves existing task state as it is
+unless the user asked for that exact Beads change.
 
 ## Create durable work only after plan approval
 
@@ -61,17 +43,10 @@ For example:
 bd create "<title>" --type <type> --body-file <description-file> --design-file <design-file> --json
 ```
 
-Use the installed `bd create --help` and `bd update --help` before relying on optional flags beyond the common fields.
 Use `bd update <id> --description`, `--design`, `--acceptance`, and `--notes` when a field must be populated after
-creation.
+creation. Take any other flag from the installed `bd create --help` and `bd update --help`, including the parent
+mechanism for an epic's children, which are created only after the parent exists.
 
-For an epic, create children only after the parent exists and associate each child through the installed Beads parent
-mechanism. Inspect `bd create --help` for the installed syntax instead of inventing dependency or parent flags.
-
-After every create or update that establishes durable planning state, re-read the resulting issue with:
-
-```bash
-bd show <id> --json
-```
-
-Verify that the stored outcome, design, acceptance, notes, type, parent relationships, and IDs match the approved plan.
+After every create or update that establishes durable planning state, re-read the resulting issue with
+`bd show <id> --json` and verify that the stored outcome, design, acceptance, notes, type, parent relationships, and IDs
+match the approved plan.

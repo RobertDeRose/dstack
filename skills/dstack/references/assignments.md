@@ -1,50 +1,39 @@
 # Prepared assignments
 
-Use the relevant example as ordinary prose for a fresh worker. Fill the brackets with known facts and locations; omit
-irrelevant parts. These are not Beads fields, a parser contract, or extra artifacts required for direct work. Include
-applicable repository instructions and authority in the assignment rather than inheriting the lead conversation. For
-implementation and review, resolve [behavioral testing](testing.md) to an accessible location in the brief, or include
-its relevant guidance inline. These instructions must reach the worker, not only the lead.
+A fresh worker knows only what its brief says: it does not inherit the lead conversation, the loaded skills, or the
+repository instructions. Write the brief as ordinary prose sized to the work, and leave out what does not apply.
+
+Every brief gives the worker:
+
+- the goal: the question to answer or the accepted outcome to deliver, and any neighboring work whose boundary it should
+  respect rather than repeat;
+- the state to work from: workspace, branch or revision, baseline, and relevant pending changes;
+- where to start: entry points, evidence, and decision excerpts with their locations;
+- the rules that apply: repository instructions, accepted constraints, and what the worker may change;
+- what to return: the conclusion or delivered change, supporting locations, checks actually run with their results,
+  remaining uncertainty, and the next action, without the search transcript.
+
+Implementation and review briefs also carry [behavioral testing](testing.md), and review briefs carry
+[review guidance](review.md), each as a location the worker can read or as the relevant excerpt.
+
+The lead keeps scope, the Beads claim, integration, completion, and any authorized commit. Workers leave Beads, branches
+and history, and external systems alone, and dispatch no further workers.
 
 ## Research
 
-```text
-Investigate [specific question/contract] in [workspace, revision and relevant pending changes].
-Other work covers [neighboring responsibility]; examine that boundary without duplicating its whole investigation.
-Start with [entry point and relevant evidence/decision excerpts]. Follow the behavior and its tests as needed.
-Respect [project instructions, accepted constraints, and evidence limitations].
-Research only: do not edit source, change Beads, install tools, contact production, or dispatch more workers.
-Return your conclusion, supporting paths/symbols/lines, actual checks, uncertainty, and relevant interaction with the
-neighboring responsibility. Distinguish discrepancies from possible improvements. Do not return the search transcript.
-```
+Research is read-only. Ask the worker to distinguish discrepancies from possible improvements.
 
 ## Implementation
 
-```text
-Deliver [accepted outcome] for existing task [ID] in [workspace, branch, baseline and known pending changes].
-Preserve [unchanged behavior, constraints, repository conventions, and other edits].
-The accepted approach and relevant decisions are [facts/excerpts and supporting locations].
-Edit scope is [files/responsibilities]. Verify with [observable behavior and project-owned commands].
-Follow [testing guidance location/excerpt]: test the consumer's behavior, not source/prose presence or private
-structure.
-Update [affected current reader journey/documentation]; no new documentation layout is required.
-You are the only code writer. The lead retains the Beads claim, review, completion, and any authorized commit.
-Do not mutate Beads, branch/history, or external systems, and do not dispatch workers. Report a material ambiguity.
-Return the delivered change, evidence/verification results for this state, remaining uncertainty, and next action.
-```
+Name the existing task ID, the behavior and other edits to preserve, the edit scope, the current documentation the
+change affects, and how to verify the result through observable behavior and project-owned commands. One worker writes
+code at a time. Ask it to report a material ambiguity rather than resolve it alone.
 
 ## Review
 
-```text
-Review [accepted outcome] against [diff snapshot, baseline, new-file locations and relevant pending changes].
-Applicable project instructions and constraints are [facts]; relevant decisions are [excerpts/locations].
-The implementer reports [claims and verification receipt locations]. Verify claims against the change, not the report.
-Use [review guidance location/excerpt] for requirements, design, and current documentation.
-Apply [testing guidance location/excerpt]; reject source/prose guards masquerading as behavioral tests.
-Inspect callers or request focused checks for a concrete risk; do not repeat the entire implementation investigation.
-This is read-only: no source, Git, or Beads mutations and no nested reviewers. Runtime checks need separate authority.
-Return supported findings and locations, evidence gaps, and a recommended action. A sound change may need no fixes.
-```
+Give the accepted outcome, the diff snapshot and baseline including new files, and the implementer's claims with the
+locations of their verification receipts. The reviewer verifies those claims against the change, not the report. Review
+is read-only, and runtime checks need separate authority. Ask for supported findings with locations, evidence gaps, and
+a recommended action.
 
-For optional plan review, substitute the proposed approach and evidence still needed for the unwritten implementation.
-Use [review guidance](review.md) for technical judgment and the host's own mechanism to run the assignment.
+For plan review, give the proposed approach and the evidence still needed in place of a diff.

@@ -1,7 +1,7 @@
 # Tests that detect broken behavior
 
 Use this when choosing, writing, or reviewing tests. Ask what realistic defect the test detects, then exercise the
-responsible behavior through its usable interface. No extra test-plan document or mandatory test count is needed.
+responsible behavior through its usable interface.
 
 ## Behavior, not text
 
