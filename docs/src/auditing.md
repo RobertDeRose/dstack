@@ -30,6 +30,9 @@ uncertainty.
 When action is warranted, recommend the smallest correction and exclusions, then ask the user to approve or revise it.
 Assessment authorization alone is not implementation authorization.
 
-If remediation is approved, reuse or create only the bounded Beads work that owns that correction and carry the audit
-evidence forward. There is no required `plan`/`review-plan` cycle merely to repackage an already grounded
-recommendation. Implementation then follows the ordinary `implement` skill.
+Approved remediation carries the audit evidence forward, after rereading the sources it relies on in case they changed
+since the audit. There is no required `plan`/`review-plan` cycle merely to repackage an already grounded recommendation.
+
+- In a repository that uses Beads, reuse or create only the bounded work that owns that correction. Implementation then
+  follows the ordinary `implement` skill.
+- In a repository without Beads, a bounded correction is made and verified directly, without initializing tracking.

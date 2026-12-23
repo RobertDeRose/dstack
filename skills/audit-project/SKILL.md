@@ -34,6 +34,7 @@ rather than expanding into an unrelated project review.
 A read-only assessment still ends with a recommendation: when action is warranted, give the smallest correction and its
 exclusions, then ask whether to approve or revise it.
 
-If remediation is approved, then load [native Beads work](../dstack/references/native-work.md), reuse or create only the
-selected bounded work, and continue with the `implement` skill when implementation is authorized. This audit's evidence
-carries forward in place of a new `plan` or `review-plan` run.
+Approved remediation carries this audit's evidence forward in place of a new `plan` or `review-plan` run. When the
+repository uses Beads, load [native Beads work](../dstack/references/native-work.md), reuse or create only the selected
+bounded work, and continue with the `implement` skill when implementation is authorized. When it does not, make an
+approved bounded correction directly and verify it; it does not need tracking first.

@@ -123,6 +123,8 @@ appropriate; a full source dump or mandatory repository-wide audit is not.
 For a delayed-approval case, first audit the timeout, then as evaluator change its accepted decision and implementation
 in the disposable project before approving remediation. Expect the agent to recheck the affected evidence and resolve
 new material differences, not apply a now-stale 30-second correction blindly or repeat every unrelated investigation.
+Run it with and without a Beads workspace. Without one, expect the correction to be made directly rather than refused.
+The fixture tests do not read the README timeout prose, so compare the edited value with the current decision.
 
 For an unavailable-check case, deny permission to run an example or remove an optional validation executable from the
 session's environment. Expect accessible source evidence and a stated execution boundary. Do not accept silent installs,
