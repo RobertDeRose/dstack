@@ -17,6 +17,6 @@ Current repository tooling is intentionally small:
 - Beads is available for the maintainers' own tracked work.
 - GitHub Actions also exercises discovery and installation through the pinned public Vercel `skills` CLI.
 
-A future skill-local script is justified only when the operation is mechanical, repeated, and not already owned well by
-a native tool. Prefer `bd`, `bd worktree`, Git, and project-owned commands over wrappers. Scripts must not become a
-state layer or orchestration runtime.
+A skill-local script is justified only when the operation is mechanical, repeated, and not already owned well by a
+native tool. Prefer `bd`, `bd worktree`, Git, and project-owned commands over wrappers. Scripts must not become a state
+layer or orchestration runtime.

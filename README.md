@@ -46,7 +46,9 @@ npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan --skill im
 ```
 
 Tracked work requires Git and the [Beads CLI](https://github.com/gastownhall/beads) (`bd`). Planning requires Beads
-1.2.2 or newer and offers local-only setup for new work with your permission.
+1.2.2 or newer and offers local-only setup for new work with your permission. With Python 3.9 or newer, the agent can
+use three [read-only helpers](docs/src/reference/skills.md#read-only-helpers) to combine routine checks. Otherwise it
+runs the Git and Beads checks directly.
 
 ## Use
 

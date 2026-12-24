@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/skills.yml"
+      - "evals/test_helpers.py"
       - "skills/**"
   workflow_dispatch:
 permissions:
@@ -25,6 +26,8 @@ jobs:
           package-manager-cache: false
       - name: Discover skills through the public installer
         run: npx --yes skills@1.7.0 add . --list
+      - name: Exercise helpers in disposable projects
+        run: python3 -I evals/test_helpers.py -v
       - name: Install all skills for every supported agent
         shell: bash
         run: |
@@ -37,4 +40,7 @@ jobs:
             test -f ".agents/skills/$skill/SKILL.md"
           done
           test -f .agents/skills/dstack/references/testing.md
+          for helper in preflight task-context check-changes; do
+            ".agents/skills/dstack/scripts/$helper" --help
+          done
           test -f .agents/skills/setup-project/references/recipes/python-cli.md

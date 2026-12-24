@@ -41,5 +41,28 @@ npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill dstack
 Each harness invokes installed skills in its own way. dStack ships no prompt-template aliases or launcher; the skills
 refer to each other by name and leave invocation syntax to the harness.
 
-Supporting files remain under the owning skill. Shared references belong to `skills/dstack/references/`; deterministic
-helpers, if later justified, belong in the `scripts/` directory of the skill whose operation they implement.
+## Read-only helpers
+
+The shared skill includes three optional scripts in `dstack/scripts/`. Run them from the target repository using the
+path to the installed skill. They use Python 3.9 or newer with the standard library. If unavailable, the agent can
+perform the equivalent checks with Git and Beads.
+
+| Command | Result |
+| --- | --- |
+| `preflight` | Git root, Beads version and readable workspace. Only `missing_workspace` indicates absent tracking. |
+| `task-context ID` | Git status, one full task ID with comments, and membership in the complete native ready set. |
+| `check-changes [--issue ID] [--memory TERM] FILE...` | JSON fingerprints of Git state and selected evidence. Repeat the options for more inputs. |
+
+For example, set `scripts` to the installed directory. In the same shell, capture the baseline while investigating and
+compare it after approval.
+
+```bash
+before=$("$scripts/check-changes" --memory timeout README.md src/config.py)
+"$scripts/check-changes" --since "$before"
+```
+
+Only rely on successful commands. The comparison returns `{"changed":{}}` when everything checked still matches. It
+reports changes to the repository root, Git branch, HEAD or status, selected files, issues, memory results and the
+workspace used for Beads queries. It checks repository-relative regular files, including local changes and missing
+files. Check symlinks, external decisions and any other relevant unselected evidence separately. A change requires
+inspection. The agent determines whether it affects the approved plan.

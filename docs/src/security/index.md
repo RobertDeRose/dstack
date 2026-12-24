@@ -8,10 +8,10 @@ the skill should stop and tell the user rather than silently installing or upgra
 deployments, publishing, production access, commits, pushes, and destructive Git actions remain subject to explicit user
 scope.
 
-The current installable skills ship no executable helper scripts. The repository-level `scripts/check-skill-layout.sh`
-is maintainer validation and is not part of an installed skill. If future skills add `scripts/`, treat those files as
-executable code: keep them narrow, document prerequisites, avoid global-environment mutation when possible, and require
-normal authorization for installation or external effects.
+Review the installed [Python helpers](../reference/skills.md#read-only-helpers) as executable code. They call local Git
+and Beads commands with the user's permissions. They do not initialize tracking, claim tasks or write changes. Keep
+comparison inputs private. They include local paths, task IDs and search terms. Pass JSON as data without shell
+evaluation. A successful read grants no authorization to modify the repository or tracking.
 
 Use public `bd` commands for Beads state rather than reading or mutating `.beads` storage directly. Do not publish
 internal task comments or decisions without reviewing their contents and destination access controls.

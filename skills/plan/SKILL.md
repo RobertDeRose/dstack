@@ -16,14 +16,12 @@ Check prerequisites before planning. On failure, stop and explain the cause, nex
 clearly missing workspace for new work has a setup path here.
 
 1. Ask for the desired change if missing.
-2. Locate the repository with `git rev-parse --show-toplevel`. If outside Git, ask for the intended repository.
-3. Check `bd --version` for Beads 1.2.2 or newer, comparing numerically. Leave installation and upgrades to the user.
-4. Locate the workspace with `bd where --json`. For an existing ID, help locate the original workspace if missing. For
-   new work without a workspace, read
-   [native workspace guidance](../dstack/references/native-work.md#locate-the-workspace). Offer local-only Beads setup,
-   explain the Git exclusions and ask permission. Continue after successful authorized setup. Stop if declined.
-5. Confirm the intended workspace is readable with `bd status --json`. Stop on unexpected locations, errors or migration
-   requests. Never repair or migrate as part of planning.
+2. From the target project, run the sibling [preflight](../dstack/scripts/preflight) once. Resolve its path relative to
+   this skill. If the helper or Python 3.9+ is unavailable, use `git rev-parse --show-toplevel`, `bd --version` (at
+   least 1.2.2), `bd where --json` and `bd status --json` directly. Leave installation and upgrades to the user.
+3. Only for `missing_workspace` or equivalent native evidence, help locate the original workspace for an existing ID.
+   For new work read [workspace guidance](../dstack/references/native-work.md#locate-the-workspace), explain local
+   exclusions and offer setup. Continue after successful authorized setup. Stop if declined. Never repair or migrate.
 
 ## Step 1 — Confirm the user's intent
 

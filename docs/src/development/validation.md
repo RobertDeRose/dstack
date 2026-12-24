@@ -1,6 +1,6 @@
 # Testing and validation
 
-There is no Python package or executable dStack runtime to unit-test. Validation has two distinct boundaries.
+Check repository structure, executable helpers and agent behavior separately.
 
 ## Mechanical repository checks
 
@@ -16,9 +16,12 @@ documentation renderability. The Skills GitHub workflow separately verifies that
 and installs all six skills with their support files. None of these checks establishes that an agent follows the
 engineering method correctly.
 
-Do not add tests that grep or parse `SKILL.md` merely to freeze wording, headings, paths, or policy sentences. The
-shared behavioral testing guide at `skills/dstack/references/testing.md` applies to any future executable helper: test
-its consumer-visible behavior, not source text or private structure.
+## Helper behavior
+
+Run `python3 -I evals/test_helpers.py -v` with Git, Python 3.9+ and Beads on the path. The tests use disposable
+repositories and an isolated home. The live tracking exercise skips when Beads is missing. Follow
+`skills/dstack/references/testing.md` and exercise behavior through the command interface. Avoid tests that grep or
+parse skill prose.
 
 ## Agent evaluations
 

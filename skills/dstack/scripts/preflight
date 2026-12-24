@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Check the current repository and Beads prerequisites without initializing anything."""
+
+import argparse
+import json
+import re
+import sys
+
+sys.dont_write_bytecode = True
+from _native import bd, fail, read, root, workspace
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+repo = root()
+version = read("bd", "--version")
+match = re.search(rb"\b(\d+)\.(\d+)\.(\d+)\b", version.stdout)
+if version.returncode or not match or tuple(map(int, match.groups())) < (1, 2, 2):
+    fail(
+        "Beads 1.2.2 or newer required",
+        version=version.stdout.decode(errors="replace").strip(),
+    )
+path = workspace(repo)
+status = bd("status")
+if not isinstance(status, dict) or not isinstance(status.get("summary"), dict):
+    fail("Unexpected bd status result")
+print(json.dumps({"root": str(repo), "bd": match[0].decode(), "workspace": path}))

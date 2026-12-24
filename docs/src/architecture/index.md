@@ -55,10 +55,10 @@ independent review of both the proposed solution and the assumptions behind it.
 
 ## Scripts and native tools
 
-A skill may eventually own `scripts/` when a repeatable operation benefits from one deterministic implementation. A
-script must stay narrow and use native tools rather than mirror their state. The current skills need no bundled scripts:
-Beads already provides task operations and `bd worktree`, Git owns repository operations, and target projects own their
-checks.
+The shared skill's [read-only helpers](../reference/skills.md#read-only-helpers) combine prerequisite checks, collect
+one task's context and compare selected evidence across an approval. The caller keeps the comparison input for that
+decision. The helpers store no project state. Beads owns readiness, claims, task updates and `bd worktree`. Git owns
+repository operations and target projects own their checks.
 
 ## Context and continuation
 

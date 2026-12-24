@@ -19,9 +19,25 @@ safe check only when its result is needed to determine scope, feasibility, compa
 
 ## Read existing Beads work
 
-When the user references an existing Beads ID, read it with `bd show <id> --json`, and read its comments with
-`bd comments <id> --json` when they may hold decisions the plan needs. Planning leaves existing task state as it is
-unless the user asked for that exact Beads change.
+For an existing ID, [task-context](../scripts/task-context) `<id>` includes Git status, the task and comments. The
+native equivalents are `git status --short --branch`, `bd show <id> --json` and `bd comments <id> --json`.
+
+## Check what changed during approval
+
+While gathering evidence, run [check-changes](../scripts/check-changes) with the repository-relative files you rely on.
+Include each relevant `--issue ID` and `--memory TERM` search. Keep the compact JSON in context. For example, with
+`scripts` pointing to the installed dstack scripts directory, run the first command before presenting the plan and the
+second after approval, before any write.
+
+```bash
+"$scripts/check-changes" --memory timeout README.md src/config.py
+"$scripts/check-changes" --since "$previous_json"
+```
+
+Pass the original JSON literally or via `--since -` on stdin. With `{"changed":{}}`, reuse the evidence. Otherwise
+inspect the named changes, including Git status and HEAD for a Git change. Decide whether the plan still holds. Check
+any uncovered assumptions directly. Without a baseline, recheck the relevant sources and Git and Beads state manually.
+Never take the initial snapshot after approval as proof that the plan is current.
 
 ## Create durable work only after plan approval
 
@@ -37,16 +53,16 @@ Prefer file-backed input for long Markdown descriptions or design text instead o
 supports `--body-file` for descriptions and `--design-file` for design content. Use `--json` for machine-readable
 results.
 
-For example:
+For a short plan, set the fields together and use the returned ID for readback.
 
 ```bash
-bd create "<title>" --type <type> --body-file <description-file> --design-file <design-file> --json
+bd create "$title" --type "$type" --description "$problem" --design "$plan" --acceptance "$checks" --notes "$notes" --silent
 ```
 
 Use `bd update <id> --description`, `--design`, `--acceptance`, and `--notes` when a field must be populated after
 creation. Take any other flag from the installed `bd create --help` and `bd update --help`, including the parent
 mechanism for an epic's children, which are created only after the parent exists.
 
-After every create or update that establishes durable planning state, re-read the resulting issue with
-`bd show <id> --json` and verify that the stored outcome, design, acceptance, notes, type, parent relationships, and IDs
-match the approved plan.
+After each create or update, verify the stored outcome, design, acceptance, notes, type, parent relationships and ID
+against the approved plan. For immediate delivery, use `task-context <id>` once for both readback and implementation
+selection. For recording alone use `bd show <id> --json`.

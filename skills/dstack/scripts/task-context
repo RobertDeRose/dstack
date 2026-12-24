@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Report one exact issue, comments, native ready membership and Git context."""
+
+import argparse
+import json
+import sys
+
+sys.dont_write_bytecode = True
+from _native import bd, fail, git, issue, root, workspace
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("id")
+args = parser.parse_args()
+repo = root()
+path = workspace(repo)
+task = issue(args.id)
+ready = bd("ready", "--limit", "0")
+if not isinstance(ready, list) or any(
+    not isinstance(row, dict) or not row.get("id") for row in ready
+):
+    fail("Unexpected bd ready result")
+print(
+    json.dumps(
+        {
+            "root": str(repo),
+            "workspace": path,
+            "git": git("status", "--short", "--branch"),
+            "issue": task,
+            "in_ready": any(row["id"] == args.id for row in ready),
+        }
+    )
+)

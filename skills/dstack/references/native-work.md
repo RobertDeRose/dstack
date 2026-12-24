@@ -25,7 +25,9 @@ back to a different mode. Initialization grants no permission to create issues.
 
 ## Read only the selected work
 
-Use explicit IDs and JSON output. Start with:
+Run [task-context](../scripts/task-context) `<id>` once with the full ID. It returns the Git workspace and status, the
+selected issue with comments and its membership in the complete native ready set. Reuse a fresh result from planning. If
+the helper is unavailable, inspect Git status and use the following native reads.
 
 ```bash
 bd show <id> --json
@@ -44,8 +46,8 @@ resume.
 
 ## Readiness and claims
 
-Use Beads' blocker-aware readiness. For one selected task, query the complete ready set with `bd ready --limit 0 --json`
-and filter to that exact ID inside the same shell/tool invocation before returning output to the conversation. A
+Use Beads' blocker-aware readiness. For one task use `in_ready` from the helper or query `bd ready --limit 0 --json` and
+filter to that exact ID inside the same shell/tool invocation before returning output to the conversation. A
 failed/truncated query is not readiness evidence, and an empty ready result is not completion.
 
 Claim only the selected authorized task, atomically:

@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Fingerprint selected evidence, or compare it with a previous JSON result."""
+
+import argparse
+import hashlib
+import json
+import stat
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from _native import bd, fail, git, issue, root, workspace
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:24]
+
+
+def file_stamp(repo, name):
+    path = Path(name)
+    if path.is_absolute() or not path.parts:
+        fail("Expected a repository-relative file", path=name)
+    current = repo
+    for part in path.parts:
+        current /= part
+        if part.lower() in (".git", ".beads", "..") or current.is_symlink():
+            fail("Inspect this path manually", path=name)
+    try:
+        mode = current.stat().st_mode
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(mode):
+        fail("Expected a regular file", path=name)
+    content = hashlib.sha256()
+    with current.open("rb") as source:
+        for chunk in iter(lambda: source.read(65536), b""):
+            content.update(chunk)
+    index = git(
+        "-C", str(repo), "--literal-pathspecs", "ls-files", "--stage", "--", name
+    )
+    return digest([mode, content.hexdigest(), index])
+
+
+def snapshot(files, issues, memories):
+    repo = root()
+    result = {
+        "root": str(repo),
+        "git": digest(git("status", "--porcelain=v2", "--branch", "-z")),
+        "files": {name: file_stamp(repo, name) for name in files},
+        "issues": {},
+        "memories": {},
+    }
+    if issues or memories:
+        result["workspace"] = workspace(repo)
+    for key in issues:
+        result["issues"][key] = digest(issue(key))
+    for term in memories:
+        if not term.strip() or term.startswith("-"):
+            fail("Expected a memory search term")
+        result["memories"][term] = digest(bd("memories", term))
+    return result
+
+
+def compare(previous):
+    groups = ("files", "issues", "memories")
+    if not isinstance(previous, dict) or any(
+        not isinstance(previous.get(group), dict) for group in groups
+    ):
+        fail("Expected the original check-changes JSON")
+    current = snapshot(*(previous[group] for group in groups))
+    if current.keys() != previous.keys():
+        fail("Incomplete or unknown baseline")
+    changes = {}
+    for key, value in current.items():
+        if previous[key] != value:
+            changes[key] = (
+                [k for k in value if previous[key][k] != value[k]]
+                if key in groups
+                else True
+            )
+    return {"changed": changes}
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("files", nargs="*", help="repository-relative source files")
+parser.add_argument("--issue", action="append", default=[], help="full Beads ID")
+parser.add_argument("--memory", action="append", default=[], help="Beads search term")
+parser.add_argument("--since", help="previous JSON, or - to read it from stdin")
+args = parser.parse_args()
+try:
+    if args.since is None:
+        report = snapshot(args.files, args.issue, args.memory)
+    else:
+        if args.files or args.issue or args.memory:
+            parser.error("--since reuses the original evidence selection")
+        report = compare(
+            json.loads(sys.stdin.read() if args.since == "-" else args.since)
+        )
+    print(json.dumps(report, separators=(",", ":")))
+except (OSError, ValueError) as exc:
+    fail(str(exc))
