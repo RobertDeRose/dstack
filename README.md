@@ -1,74 +1,71 @@
 # dStack
 
-dStack is a small collection of Agent Skills for setting up, planning, implementing, reviewing, and auditing software
-changes without adding another workflow runtime or task database.
+dStack gives your coding agent a way to turn a problem into a small, tested change. Try this in a project where
+`python3 hello.py` prints `hello`.
 
-Beads owns tracked work and decisions. Git owns repository state. Target projects own their tests, builds,
-documentation, and conventions. dStack contributes a shared engineering method and focused task skills. KISS, YAGNI,
-separation of concerns, and DRY apply to the workflow itself.
+> **You** — Use `plan`. Support needs to know when hello.py runs. Add `--verbose` to print `running hello.py` on the
+> error stream. Keep the output that scripts read unchanged. Include a regression test and README usage.
+>
+> **Agent** — Support should see the diagnostic only with `--verbose`. Scripts should still receive just `hello`. Is
+> that right?
+>
+> **You** — Yes.
+>
+> **Agent** — I'll test both output streams with and without the flag, add the option and document both commands.
+> Approve the plan, approve and implement, or revise it?
+>
+> **You** — Approve and implement.
 
-## Skills
+The agent records the plan in Beads, the project's task tracker, then implements and reviews the change. It reports the
+task ID, the checks it ran and how to try the result. Run `python3 hello.py --verbose 2>/dev/null` to see just what a
+script receives. Expect `hello`.
 
-```text
-skills/
-  dstack/           shared method and progressively disclosed references
-  setup-project/    requirements -> approved project scaffold
-  plan/             intent -> smallest useful tracked work
-  implement/        tracked work -> delivered, verified result
-  review-plan/      optional independent plan review
-  audit-project/    current system -> bounded recommendation
-```
+Prefer to build later? Say **Approve** to record the plan and stop. Use `implement` with the task ID when ready.
 
-`setup-project`, `plan`, `implement`, `review-plan`, and `audit-project` declare `dstack` as a dependency. Dependency
-metadata is advisory until the installer resolves it automatically, so install the shared skill with any selected task
-skill.
+**[Start in an empty directory](docs/src/getting-started/index.md)** for the complete example, including setup and
+verification.
 
 ## Install
 
-Install all skills from the repository:
+Agent Skills are instructions your coding agent loads by name. Install all six with Node.js and `npx`.
 
 ```bash
 npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
-Add `--agent <name>` to target one harness and `--global` for a user-level installation:
+Add `--agent <name>` to target one agent and `--global` for a user-level installation.
 
 ```bash
 npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*' --yes
 ```
 
-Or install only the shared method and one task skill:
+For a partial install, include the shared `dstack` method explicitly. This example supports planning and delivery.
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan
+npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan --skill implement
 ```
 
-`plan` and `implement` use the native `bd` CLI for tracked work. dStack does not install, wrap, or replace Beads.
-Worktree isolation uses native `bd worktree` when useful.
+Tracked work requires Git and the [Beads CLI](https://github.com/gastownhall/beads) (`bd`). Planning requires Beads
+1.2.2 or newer and offers local-only setup for new work with your permission.
 
 ## Use
 
-Invoke a skill by name with whatever your harness provides: a per-skill command where the harness registers one, or a
-request that names the skill.
+Name a skill in your request or use your agent's skill command.
 
-| Skill | Input |
+| Skill | When to use it |
 | --- | --- |
-| `setup-project` | Optional requirements |
-| `plan` | A request or an existing Beads ID |
-| `implement` | A task or group ID |
-| `review-plan` | A task or group ID |
-| `audit-project` | Optional scope |
+| `setup-project` | Choose a starting stack and create a project after approval. |
+| `plan` | Turn a request or existing task into a plan with observable success criteria. |
+| `implement` | Deliver or resume a task or group by ID. |
+| `review-plan` | Get an optional independent review of a recorded plan. |
+| `audit-project` | Check documentation against behavior before deciding what to change. |
 
-The task skills load `dstack` for the shared method and disclose deeper references only when needed. There is no dStack
-CLI, prompt-template launcher, installer, custom worktree helper, workflow database, or required feature lifecycle.
-
-Deterministic helper scripts may live inside the skill that owns the operation when native tools do not already provide
-it. The repository intentionally has no separate application/runtime layer.
+Beads holds work and decisions. Git holds repository state. Your project supplies its own checks and conventions. See
+[architecture](docs/src/architecture/index.md) and [interrupted work](docs/src/recovery.md).
 
 ## Develop
 
-The repository keeps its maintainer tooling and documentation even though the distributable product is only the
-`skills/` tree. After `mise install` and `hk install`, run:
+Only the `skills/` tree ships to users. After `mise install` and `hk install`, run the repository checks.
 
 ```bash
 hk check -a
@@ -76,5 +73,4 @@ hk check -a
 
 It runs the linters, the skill layout check, and a documentation build.
 
-Human-observed workflow exercises live under `evals/`; they complement the mechanical repository checks rather than
-turning skill prose into a contract test.
+Use the [comparison exercises](evals/comparison.md) to evaluate the workflow on the same tasks with and without dStack.

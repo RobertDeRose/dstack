@@ -1,7 +1,27 @@
 # Native Beads work
 
-Use this when implementing tracked work, revising a recorded plan, or recording approved remediation. Beads is the
-authority for task state, dependencies, claims, decisions, and completion.
+Use this for workspace setup, implementing tracked work, revising a recorded plan or recording approved remediation.
+Beads is the authority for task state, dependencies, claims, decisions and completion.
+
+## Locate the workspace
+
+Use `bd where --json` to identify the active workspace for the intended Git repository. Preserve valid worktree
+redirects. An external override, unexpected location, migration, unhealthy workspace or ambiguous failure requires
+diagnosis before proceeding. Explain the issue and how to retry. Never initialize as a repair.
+
+For new local tracking, offer Beads' `--stealth` mode. This updates Git's local exclusions to keep Beads files out of
+commits. Other clones will need their own setup. Ordinary initialization can create a Git commit. If the project needs
+shared setup or this mode is unavailable, resolve setup separately before retrying.
+
+With explicit consent, recheck the repository, workspace and Git status. Run this at the intended root only if Beads
+still reports no workspace.
+
+```bash
+bd init --stealth --non-interactive --init-if-missing --skip-agents --skip-hooks
+```
+
+Verify the resulting workspace with `bd where --json` and report unexpected Git changes. Stop on failure without falling
+back to a different mode. Initialization grants no permission to create issues.
 
 ## Read only the selected work
 
@@ -21,16 +41,6 @@ Keep unrelated comments and broad listings out of the conversation: when a nativ
 capture and filter it inside the same shell/tool invocation so only selected records enter. A limited result is not
 complete evidence; use native unbounded/precise filters when completeness matters. Preserve the configured actor on
 resume.
-
-Reuse the existing workspace found through `bd where --json`. When none exists, stop and tell the user that Beads is not
-initialized for this repository. Initialize only when the user explicitly asks for it:
-
-```bash
-bd init --quiet --non-interactive --init-if-missing --skip-agents --skip-hooks
-```
-
-Report an unhealthy workspace, an external `BEADS_DIR`, or a pending database migration to the user; reinitializing,
-overriding, or migrating is their decision.
 
 ## Readiness and claims
 

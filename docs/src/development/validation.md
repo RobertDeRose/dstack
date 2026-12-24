@@ -22,8 +22,13 @@ its consumer-visible behavior, not source text or private structure.
 
 ## Agent evaluations
 
-Representative workflow exercises live under `evals/`. They cover project setup, ordinary tracked work, documentation
-auditing, and the integrated method. Run them through the actual consuming agent and record the model, effort,
+Start with `evals/comparison.md`. Use `python3 -I evals/compare.py prepare hello` from the repository root to create a
+disposable Git project. The helper also prepares a delayed-approval fixture and a local copy of Python's `unittest`. Its
+`check-hello` command runs the delivered CLI and reports both output streams and exit codes. This optional maintainer
+tool requires Git and Python 3.12 or newer. It leaves skill installation, model execution and Beads to the evaluator.
+
+Compare the same tasks with and without dStack. Use `evals/` for additional project setup, ordinary tracked work,
+documentation auditing and recovery exercises. Run them through the actual consuming agent and record the model, effort,
 repository state, installed skills, elapsed time, context/compaction behavior, meaningful findings, repeated research,
 and final result.
 

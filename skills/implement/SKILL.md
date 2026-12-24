@@ -17,9 +17,11 @@ time.
 ## Select and resume
 
 Read the selected task and continuation evidence through the native-work guide, then inspect its recorded/current Git
-workspace. Report completed work rather than reopening it. Resume work already claimed by the current actor before
-taking new work; otherwise use native readiness and atomic claim rules. For a group, select executable descendants
-through native parent/dependency state and keep coordination records out of the code-writing queue.
+workspace. Report completed work rather than reopening it. Check the assumptions and remaining work against current
+behavior, decisions, edits and commits before claiming or editing. Keep useful progress and rerun only checks affected
+by changes or missing evidence. Resume work already claimed by the current actor before taking new work; otherwise use
+native readiness and atomic claim rules. For a group, select executable descendants through native parent/dependency
+state and keep coordination records out of the code-writing queue.
 
 Reuse an appropriate existing worktree. Worktree isolation is optional for small work. When a separate worktree helps,
 use native `bd worktree` commands and inspect `bd worktree --help` for the installed version. Beads worktrees share the
@@ -32,7 +34,10 @@ Implement the smallest complete accepted outcome. Before writing or changing tes
 [documentation review](../dstack/references/documentation.md). Preserve unrelated edits and repository conventions. A
 justified no-change investigation records evidence rather than inventing source changes.
 
-Run the agreed project-owned checks for the resulting state.
+Run the agreed project-owned checks for the resulting state. Exercise the affected user's path against the accepted
+success criteria, including behavior to preserve. Distinguish what the evidence demonstrates from effects that need
+later observation, such as adoption or fewer support requests. Explain how to assess those effects within the user's
+constraints.
 
 ## Review and record the result
 
@@ -43,6 +48,10 @@ After the final reviewed state, offer a candidate commit message from the actual
 conventions. If commit is authorized, stage only intended changes, run the repository's normal message/hooks, and
 refresh the message/review if those operations materially change the diff.
 
-Record the delivered outcome, verification limits, remaining work, and next action in the existing Beads record. Close
-only work whose accepted outcome is complete, with no open blocker or unresolved required behavior. For a group, review
-the integrated parent outcome before closing it.
+Record the result and evidence in the existing Beads record. Close only work whose accepted outcome is complete, with no
+open blocker, unresolved required behavior or missing required verification. For a group, review the integrated parent
+outcome before closing it.
+
+In the final reply, show how to try the change with one safe command or action and the expected result. Relate the
+observed behavior to the original problem and identify any remaining uncertainty. For an internal change, point to the
+relevant evidence.

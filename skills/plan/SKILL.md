@@ -1,31 +1,36 @@
 ---
 name: plan
-description: "Create durable Beads records based on the user's request."
+description: "Turn a request into an approved, verifiable plan in Beads and hand off authorized work."
 depends:
   - dstack
 ---
 
 # Plan
 
-Planning always follows the same five steps in order, with two points where the user decides: they confirm the intent
-before repository research begins, and they approve the plan before any Beads record is created or changed. How much
-each step needs depends on the request.
+Follow the five steps in order. The user confirms intent before repository research and approves the plan before any
+task is created or changed. Keep simple requests brief.
 
 ## Preflight
 
-Run these checks before planning. If any fails, stop and report exactly what failed without repairing it.
+Check prerequisites before planning. On failure, stop and explain the cause, next safe action and how to retry. Only a
+clearly missing workspace for new work has a setup path here.
 
-1. The user provided a request. If not, ask them to invoke the `plan` skill with the change they want.
-2. `git rev-parse --show-toplevel` succeeds, so the current directory is inside a Git repository.
-3. `bd --version` reports Beads 1.2.2 or newer, comparing the version numerically.
-4. `bd where --json` succeeds, so Beads is initialized for this repository.
+1. Ask for the desired change if missing.
+2. Locate the repository with `git rev-parse --show-toplevel`. If outside Git, ask for the intended repository.
+3. Check `bd --version` for Beads 1.2.2 or newer, comparing numerically. Leave installation and upgrades to the user.
+4. Locate the workspace with `bd where --json`. For an existing ID, help locate the original workspace if missing. For
+   new work without a workspace, read
+   [native workspace guidance](../dstack/references/native-work.md#locate-the-workspace). Offer local-only Beads setup,
+   explain the Git exclusions and ask permission. Continue after successful authorized setup. Stop if declined.
+5. Confirm the intended workspace is readable with `bd status --json`. Stop on unexpected locations, errors or migration
+   requests. Never repair or migrate as part of planning.
 
 ## Step 1 — Confirm the user's intent
 
-Restate what you believe the user wants: the outcome, the intended scope, and whether it is a new feature, bug fix,
-targeted enhancement, or feasibility spike. Look only at sources the user explicitly referenced, such as paths, symbols,
-Beads IDs, or URLs, and only far enough to understand what they are; general repository research waits until Step 3. If
-the affected area is unknown, ask whether the user knows it or wants you to locate it.
+Briefly restate the scope and kind of change, who is affected, the problem and what observable result would count as
+success. Use what is known. Avoid inventing users or metrics. Include a clarifying question only if the answer would
+change the plan. Look only at explicitly referenced sources, just far enough to understand the request. Locate any
+unknown implementation details in Step 3.
 
 Ask the user to confirm or correct this understanding and stop. A correction is combined with the original request and
 confirmed again.
@@ -43,7 +48,8 @@ point, the implementation that owns the behavior, its tests and current document
 the result, and the repository's own formatting, linting, hook, build, and test commands. Follow dependencies only when
 they affect scope, design, compatibility, or verification.
 
-- Extend an existing mechanism before introducing a parallel one.
+- Check whether the proposed solution addresses the problem. If an existing feature, a smaller fix or no code change
+  would serve users better, show the evidence and recommend that approach for approval.
 - Keep externally consumed interfaces, data, and configuration backward compatible unless the confirmed intent permits a
   breaking change.
 - For a bug, trace where the behavior originates and what it affects. When it is a symptom of a broader design problem,
@@ -56,9 +62,10 @@ them.
 
 ## Step 4 — Build and review the plan
 
-Build the smallest complete plan that satisfies the confirmed intent, and present it as a concise ordered outline of
-what behavior will change and how it will be validated. The plan describes the change without pre-writing the
-implementation.
+Present the smallest complete plan as a concise ordered outline. Connect the user's problem to the behavior that will
+change, the constraints to preserve and how to demonstrate success. Cover credible failures and compatibility risks.
+Separate what can be verified now from any product effect that needs later observation. Explain material tradeoffs
+without pre-writing the implementation.
 
 Before presenting it, review the plan against the shared method's KISS, YAGNI, separation of concerns, and DRY, and
 remove work the confirmed outcome does not require. Two points are specific to planning:
@@ -69,13 +76,14 @@ remove work the confirmed outcome does not require. Two points are specific to p
   established documentation, tests, or formatting and linting hooks, note the gap and recommend the `setup-project`
   skill rather than adding that foundation to this plan.
 
-Ask the user to approve the plan or request changes, and stop. Revise and present it again until the current plan is
-approved. If the user prefers to edit the plan themselves, save it to a temporary file outside the repository, give them
-the path, and record the edited file's contents as the approved plan.
+Ask the user to approve, approve and implement, or request changes, then stop. Plain approval authorizes recording only.
+Implementation needs an explicit request covering the approved scope. Accept natural wording and respect any limits. If
+the user wants to edit the plan, offer a file outside the repository. Present revisions for approval.
 
 ## Step 5 — Create durable Beads records
 
-Record the approved plan with the planning tools loaded in Step 2.
+Recheck the evidence behind the approved plan before writing, as the shared method requires. If it no longer holds,
+present the material difference for a decision. Otherwise record and verify the approved plan with the planning tools.
 
 When the request refines existing Beads work, update the record that already owns the outcome and preserve its ID,
 history, completed work, and accepted decisions. Create new records only for outcomes no existing record owns. A bounded
@@ -84,12 +92,12 @@ verifiable outcomes or a real dependency, not for stages such as planning, revie
 
 Each field holds different information:
 
-- `description`: confirmed outcome, scope, and behavior that must remain unchanged;
-- `design`: approved approach, affected areas, and concise implementation sequence;
-- `acceptance`: observable completion criteria, documentation expectations, and required verification;
-- `notes` or comments: confirmed decisions, useful evidence locations, unresolved facts, and handoff context.
+- Use `description` for the affected users, problem, confirmed outcome, scope and behavior to preserve.
+- Put the approved approach, affected areas and concise implementation sequence in `design`.
+- Capture observable success criteria, required checks and documentation in `acceptance`.
+- Keep decisions, evidence locations, open questions, any later observations and handoff context in `notes` or comments.
 
-Finish with a compact handoff: the primary Beads ID, a short description of what was created, and `bd show <id> --json`
-to inspect it. Recommend the `implement` skill with that ID, or the `setup-project` skill first when a missing
-foundation should be established before implementation. Plan approval covers these records only; implementation starts
-when the user invokes the `implement` skill themselves.
+Give the primary Beads ID, a brief summary and `bd show <id> --json` to inspect it. For recording alone, recommend the
+next skill and stop. With explicit implementation authorization, continue directly through the sibling `implement` skill
+with that ID. Its normal selection and readiness rules apply. If it is missing, give the ID and instructions to install
+`dstack` and `implement` together and resume.

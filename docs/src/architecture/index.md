@@ -34,13 +34,24 @@ review, prepared assignments, native Beads work, and planning tools.
 The five task skills declare a `dstack` dependency and contain only their own transformation:
 
 - `setup-project`: requirements and repository context -> approved maintainable scaffold.
-- `plan`: intent or existing work -> smallest useful tracked work.
+- `plan`: user problem or existing work -> approved approach with observable success criteria in Beads.
 - `implement`: selected tracked work -> delivered, verified, reviewed result.
 - `review-plan`: proposed approach -> supported revision or no-change review.
 - `audit-project`: current documentation/behavior -> bounded recommendation.
 
 The dependency metadata documents the relationship for skill installers. Each task skill also checks that its sibling
 `dstack` skill is available so agents do not silently reconstruct shared policy when dependency resolution is absent.
+
+## From intent to delivery
+
+The user confirms the intended outcome before research and approves the proposed approach before it becomes a task.
+Local Beads setup requires its own permission. Plan approval can also authorize delivery. In that case `plan` passes the
+verified ID to `implement`, which applies the same ownership, readiness and scope checks as a later invocation.
+Recording alone ends the planning session.
+
+The task ties a problem to observable acceptance criteria. A simpler existing solution may satisfy them. Delivery checks
+the actual user path and identifies any product effect that still needs observation. Significant changes benefit from
+independent review of both the proposed solution and the assumptions behind it.
 
 ## Scripts and native tools
 

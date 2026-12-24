@@ -1,96 +1,117 @@
 # Getting Started
 
+Give your coding agent a small task, approve the approach and check the result yourself. This example adds a diagnostic
+to a Python command without changing the output other scripts consume.
+
+## Prepare the example
+
+Use a Unix-like shell with Git, Python 3, Node.js with `npx`, and an agent that supports Agent Skills. A skill is a set
+of instructions the agent can load by name. For tracked work, install [Beads](https://github.com/gastownhall/beads), a
+task tracker with a command-line tool called `bd`. Planning requires version 1.2.2 or newer.
+
+Start outside any existing repository. Create an empty directory for the example. If the name is taken, choose a
+different one before proceeding.
+
+```bash
+mkdir hello-demo && cd hello-demo
+```
+
+Inside that empty directory, create a Git repository and the example. The script should print `hello`.
+
+```bash
+git init
+printf 'print("hello")\n' > hello.py
+printf '# Hello\n\nRun `python3 hello.py` to print `hello`.\n' > README.md
+python3 hello.py
+bd --version
+```
+
 ## Install the skills
 
-dStack uses the standard Agent Skills repository layout. There is no Python package or dStack installer.
-
-Install from GitHub with the Agent Skills CLI:
+From the example directory, run the Agent Skills installer and select your agent.
 
 ```bash
 npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
-For a user-level installation for one harness, without prompts:
+For a user-level installation for one agent, replace `<name>` with its installer name and use this command instead.
 
 ```bash
 npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*' --yes
 ```
 
-The task skills declare `dstack` as a dependency. Installers that do not resolve that metadata must install the shared
-skill explicitly with a selected task skill:
+For a partial install, include the shared `dstack` skill explicitly. The example uses these three skills.
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill dstack --skill plan --yes
+npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan --skill implement
 ```
 
-The installed directories are ordinary Agent Skills. No install step initializes Beads, changes Git hooks, writes target
-project policy, or creates work.
+Open the project in a fresh agent session. Name the skill in your request or use your agent's skill command. If a skill
+is unavailable, check the selected agent and installation scope, then reload its skills.
 
-Tracked planning and implementation require the public `bd` CLI and an initialized Beads workspace. `plan` requires
-Beads 1.2.2 or newer and stops when `bd` is missing, older, or not initialized for the repository. Follow Beads' own
-migration instructions when an upgrade is intentionally required; dStack does not install, upgrade, or initialize Beads
-as a side effect of a task.
+## Plan the change
 
-## Invoke a skill
-
-How a skill is invoked depends on the harness: some register a command for each installed skill, and others load a skill
-when a request names it. The examples below show only the request given to the named skill.
-
-For a new or lightly initialized repository, start with an optional setup recommendation from `setup-project`:
+Give the agent this request.
 
 ```text
-Build a small Python CLI for local inventory inspection.
+Use plan. Support needs to tell when hello.py runs without breaking scripts that read its output.
+Add --verbose to write "running hello.py" to stderr. Keep default output unchanged.
+Include a CLI regression test and README usage. Leave changes uncommitted.
 ```
 
-`setup-project` inspects first and scaffolds only after the proposed stack is approved. It uses native language and
-package-manager tools rather than a dStack template engine.
+The normal output stream (`stdout`) feeds other scripts. The error stream (`stderr`) carries diagnostics separately.
 
-For tracked feature work, give `plan` a request, for example:
-
-```text
-Add --verbose to the existing CLI, preserve its default output, and update its tests and README usage.
-```
-
-The `plan` skill first restates the request and waits for you to confirm or correct it. It then loads the shared
-`dstack` method, investigates only what the confirmed request needs, and presents a concise plan. Beads records are
-created, or existing ones updated, only after you approve that plan. Planning does not implement the change. To
-implement the recorded work, invoke the `implement` skill with the task ID.
-
-The implementation skill resumes/claims the selected work through Beads, uses an appropriate current workspace, delivers
-the accepted outcome, runs project-owned checks, updates affected documentation, reviews the final result, and records
-useful continuation evidence.
-
-A small change can remain one ordinary task. Larger work can use native Beads parents, dependencies, or formulas when
-those relationships are useful. There is no mandatory plan/review/approval/implement/close molecule.
-
-## Beads and worktrees
-
-The skills do not initialize Beads on their own. Run native `bd init` in the repository before planning tracked work, or
-ask the agent explicitly to initialize it. dStack installs no policy into the target repository.
-
-When worktree isolation materially helps implementation, use Beads' native worktree support:
+For a new project, the agent offers local-only Beads setup. Say **Yes, initialize Beads locally here** for this example.
+Beads' `--stealth` option uses local Git exclusions to keep tracking files out of commits. Other clones need their own
+setup. If your team already shares Beads, locate that workspace instead. You can also run the local setup yourself
+before planning.
 
 ```bash
-bd worktree create feature-auth
-bd worktree list
-bd worktree info
+bd init --stealth --non-interactive --init-if-missing --skip-agents --skip-hooks
+bd where --json
+bd status --json
 ```
 
-Consult `bd worktree --help` for the installed version. Worktree creation does not grant task ownership or permission to
-discard interrupted Git state.
+If the wrong workspace appears or Beads needs a migration, stop and check the project and `bd` version. Use a compatible
+version or follow Beads' migration guidance after deciding to upgrade. Retry `plan` when the workspace is readable.
 
-## Optional review and audit
+1. **Confirm the intent.** Check that support sees the diagnostic only on request and scripts still receive just
+   `hello`. Confirm or correct the summary before the agent investigates.
+2. **Review the plan.** Look for tests of both streams with and without the flag, and README examples. The agent should
+   explain any simpler approach it finds. Ask for revisions if the plan misses the point.
 
-Review an existing plan when independent scrutiny is useful by invoking `review-plan` with the task or group ID.
+Say **Approve and implement** to record the accepted plan in Beads and start work immediately. Say **Approve** to record
+it and stop. To continue later, use the task ID the agent returns, for example `Use implement for hello-demo-123`.
+Inspect the task with `bd show <id> --json`, substituting your ID.
 
-Audit current documentation and behavior without modifying the project by giving `audit-project` a scope:
+## Verify the result
 
-```text
-Assess the MQTT API documentation against the implementation and accepted decisions.
+The agent runs the project's checks, reviews the change and explains what you can try. Run these commands in the example
+directory. The verbose invocation sends only the diagnostic stream to a temporary file.
+
+```bash
+python3 hello.py
+diagnostics=$(mktemp)
+python3 hello.py --verbose 2>"$diagnostics"
+cat "$diagnostics"
+rm "$diagnostics"
 ```
 
-An audit recommends the smallest justified correction. Approved remediation carries the existing evidence into tracked
-work and implementation without requiring another planning cycle merely for formatting.
+Expect two lines of `hello` followed by `running hello.py`. The last line comes from the diagnostic file. This shows
+that scripts can keep reading the greeting. Whether the change saves support time takes feedback from actual use.
 
-See [Skills and dependencies](../reference/skills.md) for repository layout and
-[Audit documentation and behavior](../auditing.md) for audit boundaries.
+Review the files with `git status --short`. Committing is a separate decision. After an interruption,
+[resume with the same task ID](../recovery.md).
+
+## Other starting points
+
+- **Start a project.** Ask `setup-project` to recommend a stack, for example for a Python CLI that filters an inventory
+  file. Review its choices before scaffolding.
+- **Review a plan.** Give `review-plan` a task or group ID for optional independent scrutiny.
+- **Check existing behavior.** Ask `audit-project` to assess README usage. It can assess without Beads and reuse its
+  evidence for an approved correction. See [audit guidance](../auditing.md).
+- **Work on a group.** `implement` normally takes one ready task. Explicitly request `--all` to work through the group
+  sequentially. A Git worktree is a separate checkout for isolating edits. Use
+  [native worktrees](../recovery.md#worktrees) when isolation helps.
+
+See [Skills and dependencies](../reference/skills.md) for the complete skill layout.

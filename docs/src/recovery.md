@@ -5,9 +5,25 @@ separate execution ledger or recovery database.
 
 After an interruption, invoke the `implement` skill again with the same task or group ID.
 
-The agent rechecks the selected Beads record, relevant comments when needed, the configured actor, and current Git
-state. It continues unfinished accepted work rather than creating a replacement task or trusting a conversation summary
-as authority.
+The agent compares the problem, accepted outcome, decisions and verification evidence in Beads with current edits,
+commits and behavior. It reuses valid results and continues unfinished work under the same identity. If a decision has
+changed enough to invalidate the plan, settle that difference before proceeding.
+
+For example, if a session stopped after demonstrating a failing regression test, the new session should keep the test,
+check that it still exposes the intended problem and finish the fix. A previously passing test needs another run when
+the behavior it covers has changed.
+
+## If work is blocked
+
+| Symptom | Next action |
+| --- | --- |
+| Task missing | Check the repository and `bd where --json`. Locate the original workspace before trying the ID again. |
+| Workspace found but unreadable | Run `bd status --json` and check `bd --version`. Use the compatible version or decide separately about migration. |
+| Task blocked or claimed | Inspect `bd show <id> --json`. Wait for the dependency or coordinate with the owner before retrying. |
+| Check unavailable or failing | Keep the edits. Address the reported prerequisite or failure and rerun the affected check. |
+
+Once the obstacle is resolved, use `implement` with the same ID. If planning stopped before creating a task, retry
+`plan` with the original request.
 
 ## Worktrees
 

@@ -6,8 +6,8 @@ The repository exposes six sibling Agent Skills under `skills/`.
 | --- | --- |
 | `dstack` | Shared engineering method and progressive-disclosure references. |
 | `setup-project` | Recommend and scaffold a small maintainable project setup after approval. |
-| `plan` | Confirm intent, build the smallest complete plan, and record it in Beads after approval. |
-| `implement` | Deliver selected work through verification, documentation, and review. |
+| `plan` | Confirm intent and record an approved plan. Continue to delivery when explicitly authorized. |
+| `implement` | Deliver or resume selected work, verify the user's outcome and show how to try it. |
 | `review-plan` | Review an existing plan and recommend the smallest useful revision. |
 | `audit-project` | Assess documentation/behavior and recommend bounded corrections. |
 

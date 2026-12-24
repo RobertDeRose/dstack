@@ -4,6 +4,9 @@ These are human-observed agent exercises, not automated proof that the guidance 
 the target project. Do not give the model the desired findings. Record actual results separately; there are no prefilled
 passes here.
 
+Use the [comparison exercises](comparison.md) to capture an unaided baseline and compare the previous and candidate
+skills on the same tasks, including stale approvals.
+
 ## Establish one usable host arrangement
 
 Install the committed candidate as Agent Skills, preferably in an isolated project or agent configuration. Use the

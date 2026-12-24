@@ -13,9 +13,9 @@ shared method from memory. Use [review guidance](../dstack/references/review.md)
 
 Read the selected plan, accepted constraints, relevant decisions, and existing evidence.
 
-Investigate only material unresolved questions. Evaluate whether the intended outcome is complete, responsibilities are
-well placed, dependencies are real, unchanged behavior is preserved, verification is meaningful, and affected readers
-are covered through [documentation review](../dstack/references/documentation.md).
+Investigate only material unresolved questions. Check that the plan addresses the user's problem, describes observable
+success and separates required verification from later feedback. Check dependencies, preserved behavior and affected
+readers through [documentation review](../dstack/references/documentation.md).
 
 Return supported findings, uncertainty, and the smallest useful revision. If the user authorizes changing the recorded
 plan, then use [native Beads work](../dstack/references/native-work.md) to update the existing work while preserving

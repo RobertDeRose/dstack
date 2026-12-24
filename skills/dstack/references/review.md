@@ -10,10 +10,15 @@ evidence still needed without demanding implementation receipts.
 
 ## Examine requirements and design together
 
-Check what is missing, misunderstood, or unnecessarily added. Ask whether there is a simpler complete solution, whether
-an abstraction has a current use, whether responsibilities belong in the right component, and whether duplicated
-knowledge can be removed without premature generalization. These are the KISS, YAGNI, separation-of-concerns, and DRY
-questions. A correct result may need no correction.
+Could every check pass while the original user still has the problem? Trace the expected outcome through the actual
+interface, including likely failures and compatibility. Check whether responsibilities belong in the right component,
+what each dependency or abstraction costs to maintain and whether existing mechanisms could remove duplication or
+complexity within scope. Leave unrelated cleanup alone. A correct result may need no correction.
+
+For substantial or high-risk changes, seek a fresh independent review when the host permits. Use a
+[prepared assignment](assignments.md) to challenge the key assumptions and look for a concrete counterexample alongside
+the ordinary correctness review. If isolation is unavailable, do a separate critical pass locally and disclose that
+limit. Keep routine changes direct.
 
 Read the diff/plan first. Follow callers or surrounding code only when a changed contract, state transition, or concrete
 risk requires it. Apply [behavioral testing](testing.md) to tests: identify the defect each detects rather than whether

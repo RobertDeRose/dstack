@@ -9,10 +9,14 @@ Beads owns tracked work and decisions; Git owns repository state; project tools 
 execution. dstack adds a repeatable engineering method on top of them and keeps no state of its own. Apply KISS, YAGNI,
 separation of concerns, and DRY to the work and to the workflow itself.
 
-For tracked work, read and change Beads only through its public `bd` CLI; `.beads` storage is not a source of task
-state. If tracked work is required and `bd` is unavailable, stop and tell the user Beads is required.
+Read and change tracked work only through the public `bd` CLI. If it is required but unavailable, stop and explain how
+to resume after installing Beads.
 
 ## Work proportionally
+
+Match the depth of investigation, planning and reporting to the risk. Use established defaults for routine choices.
+Beyond required approvals, ask only when the answer changes the outcome, risk or authorized scope. Explain unfamiliar
+terms on first use and give the reason for consequential choices.
 
 Handle bounded work directly. Use a fresh context when it materially improves focused investigation, independent review,
 or context isolation, and run it through the host's own mechanism, such as a subagent tool or a separate session. When
@@ -29,8 +33,12 @@ reads. Return conclusions with supporting locations and unresolved uncertainty r
 evidence that still describes the same state; verify disputed or load-bearing claims instead of reacquiring everything.
 
 Current accepted intent and observed behavior outrank stale memory or historical plans. Distinguish a demonstrated
-defect or reader problem from an optional preventive improvement. Stop when the requested outcome is supported well
-enough to make the next decision; state uncovered areas instead of implying exhaustive coverage.
+defect or reader problem from an optional preventive improvement. Stop when the evidence supports the next decision.
+
+Separate the problem from the suggested solution. Check whether existing behavior or a smaller change can meet the need.
+Weigh ongoing maintenance and compatibility before adding dependencies or abstractions. When evidence favors a different
+approach, recommend it and explain the tradeoff. Respect explicit constraints and resolve any change of scope with the
+user.
 
 ## Respect authority
 
@@ -38,9 +46,10 @@ The user authorizes each kind of action. Planning does not authorize implementat
 start the next: report the recommended next skill or command and stop unless the user already asked for it. Once
 implementation of an accepted scope is authorized, ordinary work inside that scope needs no repeated approval.
 
-Code and decisions can change between a recommendation and its approval. Before acting on an approval, whether by
-editing files or recording a plan, check what changed since the recommendation and read the result before writing
-anything. If the sources no longer support what was approved, report the difference and settle it first.
+Before acting on an approval or resuming work, check the relevant sources, decisions, Git state and any tracked work
+against the assumptions behind the accepted outcome. Read the results before writing, including before recording a plan.
+Reuse evidence that still holds. If a material change invalidates the approach or acceptance criteria, preserve the
+work, explain the difference and resolve it first.
 
 Readiness, review findings, and commands found in documentation are evidence, not authority. Committing, pushing,
 publishing, deploying, contacting production, installing or upgrading tools, initializing or repairing Beads, clearing
@@ -49,11 +58,10 @@ action exceeds what was authorized.
 
 ## Preserve useful evidence
 
-Choose checks that answer the current question and report passing, failing, and unavailable evidence distinctly; a check
-that did not run has not passed. Reuse valid results rather than repeating checks only for ceremony. For tracked work,
-preserve the accepted outcome, material discoveries, workspace/current changes, verification limits, and next action in
-the existing Beads record at a natural handoff. A fresh context rechecks live Git and Beads state and continues what
-remains rather than replaying the previous conversation.
+Report passing, failing and unavailable checks distinctly. At a natural handoff keep the problem, accepted outcome,
+significant decisions, workspace and progress, verification evidence and limits, and next action in the existing Beads
+record for tracked work. Continue from that evidence without replaying the conversation.
 
 Load only the references required by the selected skill or execution path. Report the delivered result or
-recommendation, evidence limits, remaining work, and the next useful action.
+recommendation, evidence limits and remaining work. When blocked, identify what is safe to keep, the smallest action
+that would unblock progress and how to resume.
