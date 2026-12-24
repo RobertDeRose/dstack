@@ -76,3 +76,13 @@ hk check -a
 It runs the linters, the skill layout check, and a documentation build.
 
 Use the [comparison exercises](evals/comparison.md) to evaluate the workflow on the same tasks with and without dStack.
+
+## A brief history
+
+dStack traces its roots to January 2026, when Nixstasis began using Spec Kit to plan features and define tests. In
+April, atomixOS adopted OpenSpec and required code, specifications and documentation to agree before anyone could mark a
+feature complete.
+
+By May, Conduit had eight OpenCode commands for planning, reviewing and delivering features. Both atomixOS and Nixstasis
+adopted them. On July 12, dStack v0.1.0 packaged that workflow as a standalone toolkit, with Beads replacing Markdown
+task lists. In September, dStack dropped its Python CLI and began shipping as a set of portable Agent Skills.
