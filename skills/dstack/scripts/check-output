@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Run one authorized check and keep its complete output outside the conversation."""
+
+import argparse
+import re
+import subprocess
+import sys
+import tempfile
+from collections import deque
+
+FAILURE = re.compile(
+    r"\b(?:fail(?:ed|ure)?|error|panic|traceback|exception)\b|^\s*[✘×]", re.I
+)
+ZERO_COUNT = re.compile(r"\b0\s+(?:failed|errors?|failures?)\b", re.I)
+
+
+def excerpt(log, failed):
+    """Keep early diagnostics even when the final lines only contain progress."""
+    first = []
+    tail = deque(maxlen=5 if failed else 3)
+    number = 0
+    while True:
+        chunk = log.readline(8192)
+        if not chunk:
+            break
+        number += 1
+        text = chunk.decode("utf-8", errors="replace").strip()
+        truncated = len(text) > 240 or (len(chunk) == 8192 and not chunk.endswith(b"\n"))
+        while len(chunk) == 8192 and not chunk.endswith(b"\n"):
+            chunk = log.readline(8192)
+        if not text:
+            continue
+        preview = text[:240].replace("\r", " ").replace("\x1b", "?")
+        row = (number, preview + ("…" if truncated else ""))
+        if failed and len(first) < 4 and FAILURE.search(ZERO_COUNT.sub("", preview)):
+            first.append(row)
+        tail.append(row)
+    for index, line in first + [row for row in tail if row not in first]:
+        print(f"{index}  {line}")
+
+
+def main():
+    sys.stdout.reconfigure(errors="backslashreplace")
+    parser = argparse.ArgumentParser(description=__doc__, usage="%(prog)s COMMAND [ARG ...]")
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    command = parser.parse_args().command
+    if not command:
+        parser.error("a check command is required")
+    with tempfile.NamedTemporaryFile(prefix="dstack-", suffix=".log", delete=False) as log:
+        print(f"log: {log.name}", flush=True)
+        try:
+            result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+        except OSError as exc:
+            print(f"could not start check: {exc}", file=sys.stderr)
+            return 127 if isinstance(exc, FileNotFoundError) else 126
+    status = result.returncode
+    print(f"exit: {status}" if status >= 0 else f"signal: {-status}")
+    with open(log.name, "rb") as recorded:
+        excerpt(recorded, status != 0)
+    return status if status >= 0 else 128 - status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

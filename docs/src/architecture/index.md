@@ -83,7 +83,15 @@ one task's context and compare selected evidence across an approval. The caller 
 decision. The helpers store no project state. Beads owns readiness, claims, task updates and `bd worktree`. Git owns
 repository operations and target projects own their checks.
 
+For an authorized, verbose check, [check-output](../reference/skills.md#check-output) runs the supplied command once and
+saves its output. The project command determines success. An excerpt helps locate failures and cannot establish test
+coverage or authorize further actions.
+
 ## Context and continuation
+
+Load each task skill when its step is authorized. Read only the reference section needed for the current decision. Start
+at a symbol or caller and trace the relevant value into the consumer. Expand the search if the surrounding
+implementation could change the conclusion. Reuse the resulting locations and findings at handoff.
 
 For routine changes the shared method covers behavioral checks, documentation and review. Consult relevant sections of
 the detailed guides for uncertain coverage, substantial reader guidance or work involving multiple components. Reuse

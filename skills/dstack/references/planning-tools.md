@@ -1,17 +1,5 @@
 # Planning tools
 
-Use this reference after `plan` has completed its preflight and the user has confirmed the intent. It holds the
-repository and Beads mechanics for creating a durable plan.
-
-## Protect current repository state
-
-For an existing ID, [task-context](../scripts/task-context) `<id>` includes Git status, the selected task and comments.
-Otherwise capture `git status --short --branch` before research. For native task reads use `bd show <id> --json` and
-`bd comments <id> --json`. Preserve all files and task state while planning.
-
-Inspect project-owned validation commands and configuration without running full builds or test suites. Run a focused
-safe check only when its result is needed to determine scope, feasibility, compatibility, or the verification plan.
-
 ## Check what changed during approval
 
 While gathering evidence, run [check-changes](../scripts/check-changes) with the repository-relative files you rely on.
@@ -30,6 +18,14 @@ any uncovered assumptions directly. Without a baseline, recheck the relevant sou
 Never take the initial snapshot after approval as proof that the plan is current.
 
 ## Create durable work only after plan approval
+
+Reuse the issue that owns the outcome. Preserve IDs, history, earlier decisions and completed work. Create one issue
+with an ordered checklist for a bounded change. Split only for independent outcomes, verification or real dependencies.
+
+- `description` records the user, problem, accepted scope, outcome and behavior to preserve.
+- `design` gives the approach, affected areas, sequence and any consequential alternative and deciding tradeoff.
+- `acceptance` states observable success, the failure to detect, required checks and documentation.
+- `notes` or comments hold decisions, evidence locations, open questions, later observations and handoff context.
 
 Choose `bug`, `feature`, `task` or `chore` for bounded work. Reserve `epic` for independently useful children. For a
 short new plan with immediate delivery, create and read back in one shell call. Use the installed script path.

@@ -43,9 +43,9 @@ refer to each other by name and leave invocation syntax to the harness.
 
 ## Read-only helpers
 
-The shared skill includes three optional scripts in `dstack/scripts/`. Run them from the target repository using the
-path to the installed skill. They use Python 3.9 or newer with the standard library. If unavailable, the agent can
-perform the equivalent checks with Git and Beads.
+The shared skill includes three optional read-only scripts in `dstack/scripts/`. Run them from the target repository
+using the path to the installed skill. They use Python 3.9 or newer with the standard library. If unavailable, the agent
+can perform the equivalent checks with Git and Beads.
 
 | Command | Result |
 | --- | --- |
@@ -66,3 +66,25 @@ reports changes to the repository root, Git branch, HEAD or status, selected fil
 workspace used for Beads queries. It checks repository-relative regular files, including local changes and missing
 files. Check symlinks, external decisions and any other relevant unselected evidence separately. A change requires
 inspection. The agent determines whether it affects the approved plan.
+
+## check-output
+
+Use this separate Python 3.9+ helper for an authorized command with verbose output. Run from the project as you would
+normally. For example, in a Python project using unittest, with `scripts` set to the installed helper directory, run
+
+```bash
+"$scripts/check-output" python3 -m unittest discover -v
+```
+
+It runs one command with the supplied arguments, without a shell. The check retains its normal permissions and side
+effects. Inspect commands before running them. Keep the log private if the output could contain sensitive data.
+
+The helper prints the path to a temporary log containing combined stdout and stderr, then the exit status and up to
+three final nonblank lines on success. On failure it shows up to four early diagnostic matches and five final lines.
+Excerpts show line numbers and clip long lines. Inspect the log around a reported line if needed. A missing diagnostic
+in the excerpt does not mean there were no failures.
+
+The process returns the check's exit status, or 128 plus the signal number after signal termination. A missing program
+returns 127 and other launch errors return 126. The caller owns log retention. Save necessary evidence in a durable
+location and remove disposable logs after use. If the helper is unavailable, use the project's own reporting or capture
+a log directly and check the original exit status.

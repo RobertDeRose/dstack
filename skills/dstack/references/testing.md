@@ -50,6 +50,13 @@ validity; execute a safe example when its usability matters. Evaluate agent inst
 agent on representative work, not by asserting that the skill contains the instruction. Record an unrun agent exercise
 as unverified. Do not add a parser, phrase guard, or shell wrapper solely to give prose a unit test.
 
+## Demonstrate test sensitivity
+
+Use a reproducing regression where possible. Otherwise, for substantial or high-risk behavior, introduce a realistic
+defect in a separate disposable copy when practical. Prefer disconnecting a caller from its consumer. Run the unchanged
+test, check that it fails for the intended reason, then verify the intact version passes. Strengthen a test that stays
+green and repeat. Never inject faults into the working checkout. Record the evidence or the specific limitation.
+
 ## Make the assertion earn its place
 
 Derive expected results independently from the requirement or a hand-checked fixture, not the production helper being

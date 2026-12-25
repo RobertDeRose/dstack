@@ -2,6 +2,7 @@
 
 import json
 import os
+import signal
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,87 @@ import unittest
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/dstack/scripts"
+
+
+class CheckOutput(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="check output ")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+
+    def invoke(self, *args, status=0, encoding="utf-8"):
+        result = subprocess.run(
+            [sys.executable, SCRIPTS / "check-output", *args],
+            cwd=self.root,
+            env=dict(os.environ, TMPDIR=str(self.root), TEMP=str(self.root), TMP=str(self.root),
+                     PYTHONIOENCODING=encoding),
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(result.returncode, status, result)
+        label, *summary = result.stdout.splitlines()
+        self.assertTrue(label.startswith("log: "))
+        log = Path(label.removeprefix("log: "))
+        self.assertEqual(log.parent.resolve(), self.root)
+        if os.name == "posix":
+            self.assertEqual(log.stat().st_mode & 0o077, 0)
+        return log, "\n".join(summary)
+
+    def test_preserves_bytes_arguments_and_successful_status(self):
+        body = (
+            "import os,sys\n"
+            "os.write(1, sys.argv[1].encode() + b'\\n' + b'progress\\n'*5000)\n"
+            "os.write(2, b'0 errors\\nall passed\\n')"
+        )
+        literal = "two words & * $HOME"
+        log, text = self.invoke(sys.executable, "-c", body, literal)
+        self.assertEqual(log.read_bytes(), literal.encode() + b"\n" + b"progress\n"*5000 + b"0 errors\nall passed\n")
+        self.assertIn("exit: 0", text)
+        self.assertIn("all passed", text)
+        self.assertLess(len(text), 200)
+
+    def test_failure_before_progress_and_very_long_lines(self):
+        body = (
+            "import os\n"
+            "os.write(2, b'error: lost option\\n')\n"
+            "os.write(1, b'FAILED case\\n'*500 + b'x'*2000000 + b'\\nend\\xff')\n"
+            "raise SystemExit(23)"
+        )
+        log, text = self.invoke(sys.executable, "-c", body, status=23)
+        self.assertEqual(log.read_bytes(), b"error: lost option\n" + b"FAILED case\n"*500 + b"x"*2000000 + b"\nend\xff")
+        self.assertIn("exit: 23", text)
+        self.assertIn("1  error: lost option", text)
+        self.assertIn("503  end", text)
+        self.assertLess(len(text), 2500)
+
+    def test_option_separator_and_diagnostics_on_ascii_console(self):
+        script = self.root / "-check.py"
+        script.write_text(
+            "import os\n"
+            "os.write(2, b'0 failed\\n'*6 + 'error: café\\n'.encode() + b'progress\\n'*20)\n"
+            "raise SystemExit(5)\n",
+            encoding="utf-8",
+        )
+        log, text = self.invoke(sys.executable, "--", script.name, status=5, encoding="ascii")
+        self.assertIn("7  error: caf", text)
+        self.assertIn("café".encode(), log.read_bytes())
+
+    def test_silent_check_and_missing_command_have_separate_logs(self):
+        one, text = self.invoke(sys.executable, "-c", "pass")
+        two, _ = self.invoke(str(self.root / "missing"), status=127)
+        self.assertNotEqual(one, two)
+        self.assertEqual(one.read_bytes(), b"")
+        self.assertIn("exit: 0", text)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX signal semantics")
+    def test_signalled_child(self):
+        log, text = self.invoke(
+            sys.executable, "-c", "import os,signal; os.kill(os.getpid(), signal.SIGTERM)",
+            status=128 + signal.SIGTERM,
+        )
+        self.assertIn(f"signal: {int(signal.SIGTERM)}", text)
+        self.assertTrue(log.exists())
 
 
 class Helpers(unittest.TestCase):

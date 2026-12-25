@@ -19,9 +19,10 @@ engineering method correctly.
 ## Helper behavior
 
 Run `python3 -I evals/test_helpers.py -v` with Git, Python 3.9+ and Beads on the path. The tests use disposable
-repositories and an isolated home. The live tracking exercise skips when Beads is missing. Follow
-`skills/dstack/references/testing.md` and exercise behavior through the command interface. Avoid tests that grep or
-parse skill prose.
+repositories and isolated temporary directories. The output checks exercise success, failure, large diagnostics,
+argument forwarding and signal termination through the installed-style command. The live tracking exercise skips when
+Beads is missing. Follow `skills/dstack/references/testing.md` and exercise behavior through the command interface.
+Avoid tests that grep or parse skill prose.
 
 ## Agent evaluations
 
