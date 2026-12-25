@@ -23,6 +23,15 @@ configured check on a malformed fixture and observe its failure without unintend
 
 ## Exercise the consumer
 
+When a request crosses components, include a regression test through the production code that connects them. Start where
+the request enters, vary it against the default and check the effect at the consumer. If the consumer is expensive,
+capture what the real caller sends and exercise the consumer with that output. Building the expected input by hand in a
+separate consumer test can leave a broken connection undetected.
+
+For example, a parser and a worker can both pass their tests while the dispatcher drops a requested option. Run the
+dispatcher with the option present and absent. Verify the worker receives and acts on the right request in each case.
+The test should fail if the dispatcher always forwards the default.
+
 File assertions are meaningful when the file is an actual result or input at a supported boundary, not a proxy for
 execution. An installer test can install known fixture content and verify its bytes, permissions, and safe replacement.
 A configuration test should show its effect in the consumer. Test a generated schema through serialization/validation or

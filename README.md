@@ -11,8 +11,8 @@ dStack gives your coding agent a way to turn a problem into a small, tested chan
 >
 > **You** — Yes.
 >
-> **Agent** — I'll test both output streams with and without the flag, add the option and document both commands.
-> Approve the plan, approve and implement, or revise it?
+> **Agent** — I'll send the diagnostic to stderr only for `--verbose` and document both commands. I'll test both modes
+> so a missing diagnostic or extra text on stdout breaks the test. Approve, approve and implement, or revise the plan?
 >
 > **You** — Approve and implement.
 

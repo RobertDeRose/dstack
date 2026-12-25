@@ -77,8 +77,9 @@ version or follow Beads' migration guidance after deciding to upgrade. Retry `pl
 
 1. **Confirm the intent.** Check that support sees the diagnostic only on request and scripts still receive just
    `hello`. Confirm or correct the summary before the agent investigates.
-2. **Review the plan.** Look for tests of both streams with and without the flag, and README examples. The agent should
-   explain any simpler approach it finds. Ask for revisions if the plan misses the point.
+2. **Review the plan.** Check how it proves success, preserves existing behavior and detects a likely failure. A test of
+   stdout alone would pass even if the program ignored the flag. Look for tests of both streams in both modes and README
+   examples. The agent should explain any simpler approach it finds. Ask for revisions if the plan misses the point.
 
 Say **Approve and implement** to record the accepted plan in Beads and start work immediately. Say **Approve** to record
 it and stop. To continue later, use the task ID the agent returns, for example `Use implement for hello-demo-123`.

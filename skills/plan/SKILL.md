@@ -60,10 +60,11 @@ them.
 
 ## Step 4 — Build and review the plan
 
-Present the smallest complete plan as a concise ordered outline. Connect the user's problem to the behavior that will
-change, the constraints to preserve and how to demonstrate success. Cover credible failures and compatibility risks.
-Separate what can be verified now from any product effect that needs later observation. Explain material tradeoffs
-without pre-writing the implementation.
+Present a short ordered plan connecting the problem and proposed change. Before approval, say what observable result
+proves success, what must keep working and which realistic failure the checks must catch. When a request crosses
+components, identify where it could be lost and how to observe its effect downstream. Keep these checks in the plan.
+Cover compatibility risks and material tradeoffs without pre-writing the implementation. Separate what can be verified
+now from any product effect that needs later observation.
 
 Before presenting it, review the plan against the shared method's KISS, YAGNI, separation of concerns, and DRY, and
 remove work the confirmed outcome does not require. Two points are specific to planning:
@@ -92,7 +93,7 @@ Each field holds different information:
 
 - Use `description` for the affected users, problem, confirmed outcome, scope and behavior to preserve.
 - Put the approved approach, affected areas and concise implementation sequence in `design`.
-- Capture observable success criteria, required checks and documentation in `acceptance`.
+- Capture observable success criteria, the failure to detect, required checks and documentation in `acceptance`.
 - Keep decisions, evidence locations, open questions, any later observations and handoff context in `notes` or comments.
 
 Give the primary Beads ID, a brief summary and `bd show <id> --json` to inspect it. For recording alone, recommend the

@@ -49,9 +49,15 @@ Local Beads setup requires its own permission. Plan approval can also authorize 
 verified ID to `implement`, which applies the same ownership, readiness and scope checks as a later invocation.
 Recording alone ends the planning session.
 
-The task ties a problem to observable acceptance criteria. A simpler existing solution may satisfy them. Delivery checks
-the actual user path and identifies any product effect that still needs observation. Significant changes benefit from
-independent review of both the proposed solution and the assumptions behind it.
+A simpler existing solution may satisfy the request. Before approval the plan identifies observable success, behavior to
+preserve and a realistic failure the checks should detect. Delivery checks the user path and identifies any product
+effect that still needs observation. Significant changes benefit from independent review of both the proposed solution
+and the assumptions behind it.
+
+For changes spanning components, the test follows the request through the code that connects them. For substantial or
+high-risk behavior changes, the agent verifies that a focused test fails on the intended defect and passes on the
+correction. An existing reproducer can supply that evidence. Otherwise the agent uses a disposable copy when practical
+and reports any verification limits.
 
 ## Scripts and native tools
 

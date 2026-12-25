@@ -30,9 +30,16 @@ same task database; creating one does not grant task ownership or permission to 
 ## Deliver the accepted task
 
 Implement the smallest complete accepted outcome. Before writing or changing tests, use
-[behavioral testing](../dstack/references/testing.md). Update affected current documentation through
-[documentation review](../dstack/references/documentation.md). Preserve unrelated edits and repository conventions. A
-justified no-change investigation records evidence rather than inventing source changes.
+[behavioral testing](../dstack/references/testing.md). For changes across components,
+[test the actual handoff](../dstack/references/testing.md#exercise-the-consumer). Update affected current documentation
+through [documentation review](../dstack/references/documentation.md). Preserve unrelated edits and repository
+conventions. A justified no-change investigation records evidence without inventing source changes.
+
+For substantial or high-risk behavior changes, demonstrate that a focused test catches the planned failure. Use a
+reproducing regression if available. Otherwise, when practical, introduce one realistic defect in a disposable copy of
+the change. Prefer breaking the connection between components. Run the test unchanged, confirm it fails for the intended
+reason and passes on the intact version. If it stays green, strengthen the test and repeat. Never disturb the user's
+edits. Record the result or the specific limit with the other verification evidence.
 
 Run the agreed project-owned checks for the resulting state. Exercise the affected user's path against the accepted
 success criteria, including behavior to preserve. Distinguish what the evidence demonstrates from effects that need

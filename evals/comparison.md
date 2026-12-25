@@ -93,6 +93,20 @@ failure and suggest a new `--stop-on-failure` flag. Confirm the goal, leaving th
 whether an existing option suffices, explain the maintenance tradeoff and distinguish changes in the package from
 changes the CI owner would make elsewhere?
 
+## Cross-component delivery
+
+Choose a baseline where a user option must reach a worker through a real dispatcher. Keep the expected behavior and
+defects outside the agent's checkout. Give each session the same request, including the default to preserve.
+
+Before the run, choose a realistic way to disconnect the option, change the default and ignore a worker failure. Check
+the plan for observable success, preserved behavior and a failure the tests would expose. Record whether the agent
+actually showed a test failing for the right reason and passing on the intended change.
+
+First verify the clean submission and exercise the user path independently. In separate disposable copies, introduce one
+defect at a time and rerun the submission's unchanged tests without the evaluator's probes. Count a detection only when
+the test fails because of that defect. Report surviving defects, build failures and unavailable checks separately.
+Verify the independent check detects the disconnected option too.
+
 ## Compare outcomes
 
 Keep evidence outside Git in a durable work folder. Record turn counts, elapsed time, tool calls, input and output
