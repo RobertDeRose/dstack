@@ -9,6 +9,44 @@ revision and any local changes, the host and tool versions, and all active resou
 loaded. Keep prompts, expected results and transcripts outside the disposable projects. Never point an exercise at a
 real Beads workspace. Clear external workspace overrides and use the same `bd` version in the shell and agent.
 
+## Isolate each comparison
+
+Use [isolation.py](isolation.py) in the evaluation harness. Keep the launcher and raw traces private, outside Git and
+the disposable checkouts. The verifier reads saved evidence without launching models. It targets the Codex and Claude
+Code CLI event formats. Treat an unrecognized format or missing evidence as an excluded run.
+
+1. Freeze the task, replies, model, permissions and starting tree. Create a fresh work directory and session per arm.
+   Use `environment(home, path)` with an absolute, pinned tool path and a clean shell home. For Codex, use a new
+   `home/.codex`, set `CODEX_HOME` to it and call `check_profile(home)`. Keep native authentication separate from
+   settings. For Claude, use safe mode even when the native login requires the original home.
+2. In each treatment, copy only the designated skills tree under `.workflow/skills/`. Compute `fingerprint` on the
+   trusted source parent of `skills/`. Explicitly request the local entry points. Omit the directory and pin for plain.
+   Run `check_workspace(repo, env, pin)` before and after each turn using the child environment. This checks instruction
+   sources, Git hook routing and workflow integrity.
+3. Use `command(engine, folder, sid, model, resume, allowed)` for the medium-effort launch. Append the exact prompt as
+   one argument. Store the absolute checkout path in `workspace`, the CLI session ID in `sid` and the isolated home in
+   `home/`. In each numbered folder starting at `turn-0`, save `command.json` without the prompt, `prompt`, stdout as
+   `events.jsonl` and Claude's `debug.log`. Keep the original Codex rollout. Require a successful exit and call
+   `verify_turn` before resuming.
+4. First run a separate plain probe twice in the same session, fresh and resumed. Ask it to run `bd --version` and
+   `python3 --version`. Inspect the startup evidence and tool output. Keep a reference per engine. Before scoring, check
+   every trial and its complete prompt history against that reference.
+
+The frozen JSON spec contains `engine` (`codex` or `claude`), `model` and the exact `prompts` array. Include `allowed`
+for Claude Bash permissions. For treatments, add the `pin` digest and `required_skills` such as `["plan", "implement"]`.
+Use the same permissions for each arm of a task. Run from the dStack root with paths to the saved sessions and specs.
+
+```bash
+python3 -I evals/isolation.py "$probe" "$probe_spec" --probe "$bd_version" "$python_version" > "$reference"
+python3 -I evals/isolation.py "$session" "$spec" --reference "$reference"
+python3 -B -m unittest discover -s evals -p 'test_isolation.py'
+```
+
+Inspect the recorded skill paths and any host approvals. A command mentioning a path cannot establish how a model used
+it. The verifier distinguishes a linked, read-only Codex approval reviewer from another worker. Claude reports built-in
+modules separately. Neither CLI proves the absence of all internal behavior. Record permission differences, excluded
+sessions and probe failures alongside results. Start over in a clean copy after an isolation failure.
+
 ## Small change
 
 From the dStack root, prepare a new copy for each run with Git and Python 3.12 or newer. The helper prints its path. It
