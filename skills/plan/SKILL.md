@@ -7,8 +7,8 @@ depends:
 
 # Plan
 
-Follow the five steps in order. The user confirms intent before repository research and approves the plan before any
-task is created or changed. Keep simple requests brief.
+Establish intent before research. Follow Steps 1–3 to determine whether any work is needed. Use Steps 4–5 only for a
+justified change or requested follow-up. Always get plan approval before creating or changing a task.
 
 ## Preflight
 
@@ -25,59 +25,47 @@ clearly missing workspace for new work has a setup path here.
 
 ## Step 1 — Confirm the user's intent
 
-Briefly restate the scope and kind of change, who is affected, the problem and what observable result would count as
-success. Use what is known. Avoid inventing users or metrics. Include a clarifying question only if the answer would
-change the plan. Look only at explicitly referenced sources, just far enough to understand the request. Locate any
-unknown implementation details in Step 3.
+Identify the affected user, problem, scope, observable result and constraints from the request. Use explicitly
+referenced material only as needed to understand it. Leave implementation discovery for Step 3.
 
-Ask the user to confirm or correct this understanding and stop. A correction is combined with the original request and
-confirmed again.
+For a bounded, low-risk change, a direct request that settles the scope, expected behavior and constraints already
+confirms intent. Continue in this turn and summarize the outcome with the plan. No special wording is required.
+
+For ambiguous, exploratory or consequential work, or when the user wants a checkpoint, briefly restate the goal, ask
+about any choice that changes the plan and wait for confirmation before research. Incorporate corrections and confirm
+the revised understanding. Intent confirmation never approves a plan.
 
 ## Step 2 — Load the shared workflow
 
-Load and follow the sibling [dstack skill](../dstack/SKILL.md). If it is unavailable, stop and tell the user to run
-`npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan`; do not reconstruct the shared method from
-memory. Then load [planning tools](../dstack/references/planning-tools.md).
+Use the sibling [dstack skill](../dstack/SKILL.md). Consult [planning tools](../dstack/references/planning-tools.md) for
+the current step. Reuse both while current. If the shared skill is missing, stop and give
+`npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan`.
 
 ## Step 3 — Gather the planning context
 
-Gather enough context to define the smallest complete change for the confirmed request. Start from the user-facing entry
-point, the implementation that owns the behavior, its tests and current documentation, Beads decisions that constrain
-the result, and the repository's own formatting, linting, hook, build, and test commands. Follow dependencies only when
-they affect scope, design, compatibility, or verification.
+Check Git status before research. Follow the user path to the responsible code and relevant tests, documentation,
+decisions and project checks. Identify existing callers or inputs at risk. If routine work proves consequential or
+research reveals a material change in risk, scope or intent, pause and confirm the new understanding before continuing.
 
-- Check whether the proposed solution addresses the problem. If an existing feature, a smaller fix or no code change
-  would serve users better, show the evidence and recommend that approach for approval.
-- Keep externally consumed interfaces, data, and configuration backward compatible unless the confirmed intent permits a
-  breaking change.
-- For a bug, trace where the behavior originates and what it affects. When it is a symptom of a broader design problem,
-  explain that to the user rather than expanding the fix into a redesign.
-- For a feasibility spike, answer the feasibility question from the current design or with the minimum experiment. It
-  becomes a production plan only when that is the confirmed intent.
+For a bug, find the cause and affected behavior. For feasibility questions, use the smallest useful experiment.
 
-Keep conclusions and useful locations rather than research history, so a fresh session can realign without rediscovering
-them.
+Apply the shared need check. When existing behavior suffices, show the exact action, result and evidence. Stop without a
+plan, approval request or task unless the user requested follow-up. Leave the caller's configuration alone.
 
 ## Step 4 — Build and review the plan
 
-Present a short ordered plan connecting the problem and proposed change. Before approval, say what observable result
-proves success, what must keep working and which realistic failure the checks must catch. When a request crosses
-components, identify where it could be lost and how to observe its effect downstream. Keep these checks in the plan.
-Cover compatibility risks and material tradeoffs without pre-writing the implementation. Separate what can be verified
-now from any product effect that needs later observation.
+For routine work, give a short ordered checklist. For consequential choices, lead with the shared design comparison,
+even when the user only wants a proposal. Explain what remains unresolved if the user makes no change.
 
-Before presenting it, review the plan against the shared method's KISS, YAGNI, separation of concerns, and DRY, and
-remove work the confirmed outcome does not require. Two points are specific to planning:
+State what proves success, what must keep working and which realistic failure the checks must catch. Carry relevant
+compatibility examples into acceptance. For changes across components, identify where the request could be lost and how
+to observe the downstream effect. Include documentation impact and distinguish product effects that need later
+observation. Mention missing tooling only if it affects delivery or verification.
 
-- Documentation is part of the deliverable. Include the smallest documentation change that affected users and
-  maintainers need, or state that there is no documentation impact.
-- Verification uses the repository's existing checks and exercises the changed behavior. When the repository lacks
-  established documentation, tests, or formatting and linting hooks, note the gap and recommend the `setup-project`
-  skill rather than adding that foundation to this plan.
-
-Ask the user to approve, approve and implement, or request changes, then stop. Plain approval authorizes recording only.
-Implementation needs an explicit request covering the approved scope. Accept natural wording and respect any limits. If
-the user wants to edit the plan, offer a file outside the repository. Present revisions for approval.
+For a proposal only, respect the requested format and stop without asking to record or implement it. Otherwise ask the
+user to approve, approve and implement, or request changes, then stop. Plain approval authorizes recording only.
+Implementation needs an explicit request covering the approved scope. Accept natural wording and respect any limits.
+Offer a file outside the repository if the user wants to edit the plan. Present revisions for approval.
 
 ## Step 5 — Create durable Beads records
 
@@ -92,7 +80,8 @@ verifiable outcomes or a real dependency, not for stages such as planning, revie
 Each field holds different information:
 
 - Use `description` for the affected users, problem, confirmed outcome, scope and behavior to preserve.
-- Put the approved approach, affected areas and concise implementation sequence in `design`.
+- Put the approved approach, affected areas and concise implementation sequence in `design`. Preserve consequential
+  architecture decisions with the alternative considered and the deciding tradeoff.
 - Capture observable success criteria, the failure to detect, required checks and documentation in `acceptance`.
 - Keep decisions, evidence locations, open questions, any later observations and handoff context in `notes` or comments.
 

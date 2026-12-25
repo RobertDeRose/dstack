@@ -75,11 +75,14 @@ bd status --json
 If the wrong workspace appears or Beads needs a migration, stop and check the project and `bd` version. Use a compatible
 version or follow Beads' migration guidance after deciding to upgrade. Retry `plan` when the workspace is readable.
 
-1. **Confirm the intent.** Check that support sees the diagnostic only on request and scripts still receive just
-   `hello`. Confirm or correct the summary before the agent investigates.
-2. **Review the plan.** Check how it proves success, preserves existing behavior and detects a likely failure. A test of
-   stdout alone would pass even if the program ignored the flag. Look for tests of both streams in both modes and README
-   examples. The agent should explain any simpler approach it finds. Ask for revisions if the plan misses the point.
+This request specifies a small change, its expected result and what must stay the same. The agent can investigate and
+present the plan in one turn. If a request leaves the goal open, asks for exploration or involves consequential changes,
+the agent waits for you to confirm the intent before research. You can also ask for that checkpoint.
+
+Review how the plan proves success, preserves existing behavior and detects a likely failure. Here, support should see
+the diagnostic only on request and scripts should still receive just `hello`. A test of stdout alone would pass even if
+the program ignored the flag. The agent can run the original command before editing and repeat it afterward to verify
+that existing scripts still work. Look for tests of both streams in both modes and README examples.
 
 Say **Approve and implement** to record the accepted plan in Beads and start work immediately. Say **Approve** to record
 it and stop. To continue later, use the task ID the agent returns, for example `Use implement for hello-demo-123`.

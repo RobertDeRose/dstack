@@ -7,21 +7,20 @@ depends:
 
 # Implement
 
-Before continuing, load and follow the sibling [dstack skill](../dstack/SKILL.md). If it is unavailable, stop and tell
-the user to run `npx skills@latest add RobertDeRose/dstack --skill dstack --skill implement`; do not reconstruct the
-shared method from memory. Use [native Beads work](../dstack/references/native-work.md) for tracked-work mechanics.
+Use the sibling [dstack skill](../dstack/SKILL.md) and the applicable sections of
+[native Beads work](../dstack/references/native-work.md). Reuse loaded guidance. If the shared skill is missing, stop
+and give `npx skills@latest add RobertDeRose/dstack --skill dstack --skill implement`.
 
 Handle one selected task by default. An explicit `--all` request means working through the supplied group one task at a
 time.
 
 ## Select and resume
 
-Read the selected task and continuation evidence through the native-work guide, then inspect its recorded/current Git
-workspace. Report completed work rather than reopening it. Check the assumptions and remaining work against current
-behavior, decisions, edits and commits before claiming or editing. Keep useful progress and rerun only checks affected
-by changes or missing evidence. Resume work already claimed by the current actor before taking new work; otherwise use
-native readiness and atomic claim rules. For a group, select executable descendants through native parent/dependency
-state and keep coordination records out of the code-writing queue.
+For immediate delivery, continue from the verified plan, task, readiness and Git evidence while current. On a fresh
+start, read the selected task and continuation evidence through the native guide. Check assumptions against current
+behavior, decisions, edits and commits before claiming or editing. Report completed work without reopening it. Resume
+the current actor's work first. Apply native readiness and atomic claim rules to new work. For groups, select executable
+descendants only.
 
 Reuse an appropriate existing worktree. Worktree isolation is optional for small work. When a separate worktree helps,
 use native `bd worktree` commands and inspect `bd worktree --help` for the installed version. Beads worktrees share the
@@ -29,11 +28,11 @@ same task database; creating one does not grant task ownership or permission to 
 
 ## Deliver the accepted task
 
-Implement the smallest complete accepted outcome. Before writing or changing tests, use
-[behavioral testing](../dstack/references/testing.md). For changes across components,
-[test the actual handoff](../dstack/references/testing.md#exercise-the-consumer). Update affected current documentation
-through [documentation review](../dstack/references/documentation.md). Preserve unrelated edits and repository
-conventions. A justified no-change investigation records evidence without inventing source changes.
+Apply the shared compatibility check before editing. Reuse a current baseline from planning. Deliver the smallest
+complete outcome with tests and documentation. For changes across components,
+[test the actual handoff](../dstack/references/testing.md#exercise-the-consumer). Use the same guide for uncertain test
+coverage and [documentation review](../dstack/references/documentation.md) for substantial or conflicting guidance.
+Record evidence for a justified no-change result.
 
 For substantial or high-risk behavior changes, demonstrate that a focused test catches the planned failure. Use a
 reproducing regression if available. Otherwise, when practical, introduce one realistic defect in a disposable copy of
@@ -48,8 +47,8 @@ constraints.
 
 ## Review and record the result
 
-Review the actual result with [review guidance](../dstack/references/review.md), including cross-component behavior and
-documentation affected by the change. Correct supported findings without restarting the whole task.
+Review every result against the shared checks. For substantial, high-risk or cross-component work, also follow
+[review guidance](../dstack/references/review.md). Correct supported findings and rerun affected checks.
 
 After the final reviewed state, offer a candidate commit message from the actual intended diff and repository
 conventions. If commit is authorized, stage only intended changes, run the repository's normal message/hooks, and

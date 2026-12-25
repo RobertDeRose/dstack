@@ -3,10 +3,9 @@
 Use this for implementation review and adapt the questions for optional plan review. For documentation claims and reader
 journeys, consult [documentation review](documentation.md).
 
-Start from the accepted outcome, unchanged behavior, actual change or proposed approach, relevant decisions, and
-existing verification evidence. An implementer report is a set of claims to verify, not a verdict to endorse. For code,
-identify the baseline and complete intended diff, including relevant new files. For a plan, evaluate the approach and
-evidence still needed without demanding implementation receipts.
+Start from the agreed requirements and verification evidence. Flag missing or conflicting requirements rather than
+inferring intent from the implementation. For code, identify the baseline and complete intended diff, including relevant
+new files. For a plan, evaluate the approach and evidence still needed without demanding implementation receipts.
 
 ## Examine requirements and design together
 

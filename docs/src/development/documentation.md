@@ -6,8 +6,9 @@ not validated as current publication artifacts.
 
 ## Review for readers and correctness
 
-The maintained guide lives at `skills/dstack/references/documentation.md`. `implement` uses it to review changed
-material, `review-plan` to check that affected readers are covered, `audit-project` to reconcile documentation with
+The maintained guide lives at `skills/dstack/references/documentation.md`. For routine changes `implement` verifies the
+affected instructions directly. It uses the guide for substantial or conflicting guidance and reader journeys.
+`review-plan` uses it to check that affected readers are covered, `audit-project` to reconcile documentation with
 behavior, and `setup-project` for reader-facing setup. Those skills link to the shared guide instead of copying its
 rubric. `plan` does not load it; it carries only the requirement that documentation is part of the deliverable.
 

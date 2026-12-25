@@ -20,6 +20,7 @@ skills/
   dstack/
     SKILL.md
     references/
+    scripts/
   setup-project/SKILL.md
   plan/SKILL.md
   implement/SKILL.md
@@ -44,20 +45,36 @@ The dependency metadata documents the relationship for skill installers. Each ta
 
 ## From intent to delivery
 
-The user confirms the intended outcome before research and approves the proposed approach before it becomes a task.
-Local Beads setup requires its own permission. Plan approval can also authorize delivery. In that case `plan` passes the
-verified ID to `implement`, which applies the same ownership, readiness and scope checks as a later invocation.
-Recording alone ends the planning session.
+For bounded, low-risk work the initial request can confirm intent by specifying scope, expected behavior and
+constraints. Ambiguous, exploratory or consequential work needs a separate confirmation before research. The user can
+also request that pause. If investigation reveals a material risk or scope change, the agent confirms the new
+understanding before continuing. A proposal-only request ends with the proposal. Local Beads setup needs separate
+permission. Approval is required for recording and can also authorize delivery.
 
-A simpler existing solution may satisfy the request. Before approval the plan identifies observable success, behavior to
-preserve and a realistic failure the checks should detect. Delivery checks the user path and identifies any product
-effect that still needs observation. Significant changes benefit from independent review of both the proposed solution
-and the assumptions behind it.
+For immediate delivery, `implement` reuses the verified task, Git state and native readiness from `plan` while current.
+The same ownership, readiness and scope rules apply on resume with fresh evidence. Successful Beads mutation results can
+verify the affected fields directly. Before editing, compare the claimed task's scope, design and acceptance with the
+approved task. Refresh missing fields and resolve material changes before continuing.
 
-For changes spanning components, the test follows the request through the code that connects them. For substantial or
-high-risk behavior changes, the agent verifies that a focused test fails on the intended defect and passes on the
-correction. An existing reproducer can supply that evidence. Otherwise the agent uses a disposable copy when practical
-and reports any verification limits.
+Planning starts by checking what the user can already do. If an existing option solves the whole problem, the agent
+shows how to use it and creates no task unless the user wants tracked follow-up. For consequential architecture choices
+the plan compares viable approaches under the same constraints and records the deciding tradeoff in Beads after
+approval. Before approval the plan identifies observable success, behavior to preserve and a realistic failure the
+checks should detect.
+
+For changes to a public interface, configuration or stored data, the agent selects existing inputs that could change
+meaning. It checks them on the original version and replays them after the change. A regression test can use an old
+client's request or a file from an earlier release. The agent reports an unavailable baseline as a limit on the
+compatibility claim.
+
+For work that changes persistent state, compare how the proposed design and an alternative handle an interrupted update,
+a competing edit and a first run. Explain what remains usable at each failure point and which constraint would change
+the recommendation.
+
+Delivery exercises the user path against the accepted criteria. For changes spanning components, the test follows the
+request through the code that connects them. For substantial or high-risk behavior changes, the agent verifies that a
+focused test fails on the intended defect and passes on the correction. An existing reproducer can supply that evidence.
+Otherwise the agent uses a disposable copy when practical and reports any verification limits.
 
 ## Scripts and native tools
 
@@ -68,9 +85,13 @@ repository operations and target projects own their checks.
 
 ## Context and continuation
 
-Bounded work stays direct. Distinct research or independent review can use a fresh context with a prepared assignment
-when the isolation materially helps. The lead retains scope and integration responsibility; workers do not inherit the
-lead transcript or recursively create more workers.
+For routine changes the shared method covers behavioral checks, documentation and review. Consult relevant sections of
+the detailed guides for uncertain coverage, substantial reader guidance or work involving multiple components. Reuse
+findings and checks while their inputs remain current. Keep lengthy output in logs for focused inspection. Independent
+reviewers get the agreed requirements, including decisions made in conversation, the change and the underlying evidence.
+The lead withholds the implementer's reasoning and verdict until the reviewer has formed an independent judgment. The
+lead retains scope and integration responsibility. Workers do not inherit the lead transcript or recursively create more
+workers.
 
 Continuation comes from live Beads and Git state plus concise evidence in the existing task, not from dStack-owned
 recovery data. Audit assessment is read-only and creates no tracking state until the user authorizes remediation.

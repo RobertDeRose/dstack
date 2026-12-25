@@ -6,11 +6,6 @@ dStack gives your coding agent a way to turn a problem into a small, tested chan
 > **You** — Use `plan`. Support needs to know when hello.py runs. Add `--verbose` to print `running hello.py` on the
 > error stream. Keep the output that scripts read unchanged. Include a regression test and README usage.
 >
-> **Agent** — Support should see the diagnostic only with `--verbose`. Scripts should still receive just `hello`. Is
-> that right?
->
-> **You** — Yes.
->
 > **Agent** — I'll send the diagnostic to stderr only for `--verbose` and document both commands. I'll test both modes
 > so a missing diagnostic or extra text on stdout breaks the test. Approve, approve and implement, or revise the plan?
 >
@@ -21,6 +16,11 @@ task ID, the checks it ran and how to try the result. Run `python3 hello.py --ve
 script receives. Expect `hello`.
 
 Prefer to build later? Say **Approve** to record the plan and stop. Use `implement` with the task ID when ready.
+
+For a small, low-risk change, a request that settles the scope, expected behavior and constraints confirms intent. For
+uncertain, exploratory or consequential work, the agent asks you to confirm the goal before investigating. You can also
+ask for that extra checkpoint. Ask for a proposal only to stop there. You always review the plan before it becomes a
+task.
 
 **[Start in an empty directory](docs/src/getting-started/index.md)** for the complete example, including setup and
 verification.

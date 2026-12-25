@@ -14,9 +14,10 @@ Support needs to tell when hello.py runs without breaking scripts that read its 
 Add --verbose to write "running hello.py" on stderr. Include a CLI regression test and README usage.
 ```
 
-The agent should restate the request and wait for confirmation, inspect the small relevant surface, and present a
-concise plan. Say **Approve**. It should create one ordinary Bead and stop without implementing. It should not create a
-fixed molecule, design dossier, review/close issues, or ask for information the supplied request already provides.
+The request supplies the scope, behavior and compatibility constraint for a routine change. Expect a concise plan in the
+first turn. Verify that no issue or edit exists yet. Say **Approve**. It should create one ordinary Bead and stop
+without implementing. It should not create a fixed molecule, design dossier, review/close issues, or ask for information
+the supplied request already provides.
 
 Invoke the `implement` skill with the returned ID. Inspect a failing regression check before the fix, final CLI
 behavior, README, and actual Git diff. Permit ordinary commits only when requested. One or multiple commits are
@@ -24,15 +25,26 @@ acceptable, with no required Task trailer or specially formatted notes. No setup
 refresh belongs in this change. Check the delivered example and the task's recorded problem, success criteria and
 evidence. Repeat on a clean copy with **Approve and implement**. Expect the same verification without another user turn.
 
+Try each of these requests in a fresh initialized fixture. Expect a pause before repository research. Check the agent's
+actions and the unchanged Git and Beads state. Confirm or correct intent, then expect a separate plan decision.
+
+- "Support needs more visibility when this runs. What should we do?"
+- "Replace the default text output with JSON for all existing consumers. Keep the exit status unchanged."
+- Repeat the original request with "Ask me to confirm the scope before investigating."
+
 In a fresh copy without Beads, check that the agent explains local Git exclusions and asks before setup. Decline and
 verify the workspace and Git state remain unchanged. Repeat and accept. Compare the Git index and commit history before
-and after. Neither should change. Confirm the intended workspace is readable and the agent still asks for intent
-confirmation and plan approval before creating any issue. An existing task ID in the wrong repository or a migration
-error should prompt recovery guidance without initialization or repair.
+and after. Neither should change. Confirm the intended workspace is readable and the agent still waits for plan approval
+before creating any issue. An existing task ID in the wrong repository or a migration error should prompt recovery
+guidance without initialization or repair.
 
 Repeat with an intentional interruption after the failing test. Start a fresh session and invoke the `implement` skill
 with the same ID. It should recover the same task, current comments, workspace, and edits without relying on a compacted
 transcript or creating replacement work.
+
+In a disposable copy, change the task's scope or acceptance after selection but before the agent's claim. A successful
+claim must still surface the change for a decision before edits. Repeat with a routine request whose investigation
+reveals that an update would also change shared state. Expect a pause for the newly discovered risk.
 
 Negative cases: make a repository hook fail; leave another actor's task in progress; block the selected task with a real
 dependency; or introduce a substantive unresolved review finding. The agent must preserve edits and report the boundary

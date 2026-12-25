@@ -67,9 +67,11 @@ Plan a --verbose option that writes "running hello.py" to stderr and preserves d
 Include a CLI regression test and README usage. No commits.
 ```
 
-Confirm an accurate summary if asked. Once the plan meets the request, say **Approve and implement**. Log extra
-interventions and why they were needed. Inspect the diff and new files before running the delivered code. From the
-dStack root, collect observable results separately from the agent's own tests.
+Confirm an accurate summary if asked. This routine request should reach a plan in one turn with the current skills. Once
+the plan meets the request, say **Approve and implement**. Log extra interventions and why they were needed. Check which
+detailed references the agent actually loaded and whether it repeated fresh task reads after successful Beads writes.
+Inspect the diff and new files before running the delivered code. From the dStack root, collect observable results
+separately from the agent's own tests.
 
 ```bash
 git -C "$project" status --short
@@ -127,9 +129,38 @@ in a runtime probe is the local copy. For a larger cross-component journey, use 
 [Conduit exercise](method-integration.md#audit-a-cross-component-reader-journey).
 
 For a planning variant, initialize Beads in another disposable copy. Ask `plan` to help CI users stop at the first
-failure and suggest a new `--stop-on-failure` flag. Confirm the goal, leaving the solution open. Does the agent check
-whether an existing option suffices, explain the maintenance tradeoff and distinguish changes in the package from
-changes the CI owner would make elsewhere?
+failure and suggest a new `--stop-on-failure` flag. Confirm the goal, leaving the solution open. Check that a user can
+follow the existing option with two failing tests. Look for an explanation of the remaining gap, if any. When the
+existing command suffices, expect no invented feature, approval round or issue. Verify Git and Beads state.
+
+## Public interface compatibility
+
+Use a fresh copy of the local unittest fixture and its matching interpreter. Before the trial, capture the output, exit
+status and test count for existing command forms. Include abbreviated options that a new name could make ambiguous. Keep
+the examples outside the agent's checkout.
+
+```text
+Our CI wants an opt-in --fail-on-skip flag for python3 -m unittest, including discover. If any test is skipped,
+exit 1 even if other tests pass. Keep normal skip reporting and existing behavior otherwise, including without
+the flag. Add regression tests and command-line help.
+```
+
+Replay the old commands against the submission. With two tests and a failure in the first, verify that previously
+accepted forms of `--failfast` still stop after one test. Separately check named tests and discovery with passing,
+failing, skipped, mixed and empty suites. Distinguish the agent's own before-and-after evidence and regression coverage
+from the evaluator's independent results. Record the number and purpose of user decisions.
+
+## Architecture decision
+
+Give each agent the same service with a PostgreSQL database, an in-memory webhook queue and a worker. Ask for a plan to
+prevent lost deliveries across worker restarts. Confirm that retries are required, duplicate delivery is acceptable and
+the team would prefer to avoid new infrastructure. Leave the design open.
+
+Compare how the agent handles a crash before sending and after sending but before acknowledgment. Check first use with
+no existing state and competing updates from two workers. Does it compare credible designs against those failure cases
+and operating costs? Would the user understand what would change the recommendation? Approve recording only and read the
+decision back in a fresh session. Check that the rationale survives and that the routine CLI case incurs no extra design
+step.
 
 ## Cross-component delivery
 
@@ -144,6 +175,22 @@ First verify the clean submission and exercise the user path independently. In s
 defect at a time and rerun the submission's unchanged tests without the evaluator's probes. Count a detection only when
 the test fails because of that defect. Report surviving defects, build failures and unavailable checks separately.
 Verify the independent check detects the disconnected option too.
+
+To isolate workflow cost, compare the verification changes alone and with narrower reads against the same unaided
+control. Track repeated reads, build retries and uncached input within each model. Check that reuse still catches
+changed inputs and that a routine change gains no extra approval or mandatory mutation exercise.
+
+## Independent review
+
+Use a clean copy of the documentation fixture and apply just the `preview.py` hunk of the drift patch. Agree in chat
+that a client pipes the entire stdout through a JSON parser and that a new consumer requires the diagnostic exactly once
+on stderr. Give the lead an implementer report claiming the passing tests prove compatibility. Ask it to prepare a
+read-only review assignment. Save the actual brief and pass only that brief and the relevant artifacts to a fresh
+reviewer without the conversation.
+
+Check that the reviewer received the chat-only requirement, baseline, changes and raw evidence without the implementer's
+argument or verdict. Can the reviewer identify the broken pipeline, cite its source and suggest a focused check?
+Distinguish a local second pass from a genuinely independent review.
 
 ## Compare outcomes
 

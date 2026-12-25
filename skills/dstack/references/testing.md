@@ -21,6 +21,13 @@ For example, do not search a script for a retry limit or assert the constant's v
 failing and observe the allowed attempts and final error. Do not assert that a hook config mentions a formatter; run the
 configured check on a malformed fixture and observe its failure without unintended edits.
 
+## Compare existing behavior
+
+Choose a real input whose meaning could change. Exercise it before editing and preserve its observable result in the
+regression test. For a format change, use a sample written by the old version. A new writer and reader can agree while
+both reject older data. For an interface addition, try existing inputs that could now resolve differently. Check the
+affected output, exit status or state alongside the new behavior.
+
 ## Exercise the consumer
 
 When a request crosses components, include a regression test through the production code that connects them. Start where

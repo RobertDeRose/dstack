@@ -5,22 +5,12 @@ repository and Beads mechanics for creating a durable plan.
 
 ## Protect current repository state
 
-Capture the current Git state before repository research:
-
-```bash
-git status --short --branch
-```
-
-Planning is information gathering only: existing modifications and untracked files belong to the user, and repository
-files stay as they are while the plan is built.
+For an existing ID, [task-context](../scripts/task-context) `<id>` includes Git status, the selected task and comments.
+Otherwise capture `git status --short --branch` before research. For native task reads use `bd show <id> --json` and
+`bd comments <id> --json`. Preserve all files and task state while planning.
 
 Inspect project-owned validation commands and configuration without running full builds or test suites. Run a focused
 safe check only when its result is needed to determine scope, feasibility, compatibility, or the verification plan.
-
-## Read existing Beads work
-
-For an existing ID, [task-context](../scripts/task-context) `<id>` includes Git status, the task and comments. The
-native equivalents are `git status --short --branch`, `bd show <id> --json` and `bd comments <id> --json`.
 
 ## Check what changed during approval
 
@@ -41,28 +31,19 @@ Never take the initial snapshot after approval as proof that the plan is current
 
 ## Create durable work only after plan approval
 
-Use ordinary Beads issue types:
-
-- `bug` for broken behavior;
-- `feature` for new functionality;
-- `task` for bounded work such as tests, documentation, refactoring, or a feasibility spike;
-- `chore` for maintenance such as dependency or tooling changes;
-- `epic` for a large outcome with independently useful child work.
-
-Prefer file-backed input for long Markdown descriptions or design text instead of complex shell quoting. Current Beads
-supports `--body-file` for descriptions and `--design-file` for design content. Use `--json` for machine-readable
-results.
-
-For a short plan, set the fields together and use the returned ID for readback.
+Choose `bug`, `feature`, `task` or `chore` for bounded work. Reserve `epic` for independently useful children. For a
+short new plan with immediate delivery, create and read back in one shell call. Use the installed script path.
 
 ```bash
-bd create "$title" --type "$type" --description "$problem" --design "$plan" --acceptance "$checks" --notes "$notes" --silent
+id=$(bd create "$title" --type "$type" --description "$problem" --design "$plan" \
+  --acceptance "$checks" --notes "$notes" --silent) && printf '%s\n' "$id" && "$scripts/task-context" "$id"
 ```
 
-Use `bd update <id> --description`, `--design`, `--acceptance`, and `--notes` when a field must be populated after
-creation. Take any other flag from the installed `bd create --help` and `bd update --help`, including the parent
-mechanism for an epic's children, which are created only after the parent exists.
+For recording alone or without the helper use `bd create` with `--json` in place of `--silent` and read the result
+directly. For revisions use `bd update "$id"` with only approved field changes and `--json`. Preserve earlier notes with
+`--append-notes`. Use `--body-file` and `--design-file` for long text. Consult installed help for version-specific
+options.
 
-After each create or update, verify the stored outcome, design, acceptance, notes, type, parent relationships and ID
-against the approved plan. For immediate delivery, use `task-context <id>` once for both readback and implementation
-selection. For recording alone use `bd show <id> --json`.
+Verify the returned ID, type, outcome, design, acceptance, notes and applicable relationships against the plan. Reuse
+fresh readback for delivery. If evidence is missing or uncertain, inspect the selected issue before proceeding. Never
+repeat a create just because readback failed.

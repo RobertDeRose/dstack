@@ -25,24 +25,17 @@ back to a different mode. Initialization grants no permission to create issues.
 
 ## Read only the selected work
 
-Run [task-context](../scripts/task-context) `<id>` once with the full ID. It returns the Git workspace and status, the
-selected issue with comments and its membership in the complete native ready set. Reuse a fresh result from planning. If
-the helper is unavailable, inspect Git status and use the following native reads.
+Reuse fresh [task-context](../scripts/task-context) output from planning or run it once with the full ID. It includes
+the workspace, Git status, selected issue, comments and membership in the complete native ready set. Without the helper,
+verify the workspace, inspect Git status and use `bd show "$id" --json` plus `bd comments "$id" --json` for relevant
+history. Filter broad results inside the tool call so only selected records enter the conversation.
 
-```bash
-bd show <id> --json
-```
+## Verify each write once
 
-When `comment_count` is nonzero and continuation history matters, read only that task's comments:
-
-```bash
-bd comments <id> --json
-```
-
-Keep unrelated comments and broad listings out of the conversation: when a native command exposes only a broad result,
-capture and filter it inside the same shell/tool invocation so only selected records enter. A limited result is not
-complete evidence; use native unbounded/precise filters when completeness matters. Preserve the configured actor on
-resume.
+Use the successful command's JSON to verify the exact ID and changed fields. Keep only the fields shown below in
+context. Enable shell `pipefail` when filtering so Beads errors propagate. If `jq` or `pipefail` is unavailable, run the
+native command through `--json` and inspect its result directly. If evidence is incomplete, stale or unexpected, inspect
+`bd show "$id" --json` before continuing. Never blindly repeat a write.
 
 ## Readiness and claims
 
@@ -50,16 +43,32 @@ Use Beads' blocker-aware readiness. For one task use `in_ready` from the helper 
 filter to that exact ID inside the same shell/tool invocation before returning output to the conversation. A
 failed/truncated query is not readiness evidence, and an empty ready result is not completion.
 
-Claim only the selected authorized task, atomically:
+Stop for a blocker or another actor's claim. Preserve the configured actor and resume their existing claim directly.
+Otherwise claim only the selected authorized ready task atomically. Verify `in_progress` and that the assignee is the
+current actor. Compare the returned scope, design and acceptance with the approved task before editing. Fetch missing
+fields and resolve material differences or claim conflicts before proceeding.
 
 ```bash
-bd update <id> --claim --json
+set -o pipefail
+bd update "$id" --claim --json | jq -ce '.[] | {id,status,assignee,description,design,acceptance_criteria}'
 ```
-
-Report a task that is blocked or claimed by another actor instead of working on it. Re-read the selected issue after a
-successful mutation that can change relevant state. On ordinary resume, an initial fresh `bd show` is sufficient unless
-this session mutates the record or other evidence suggests it became stale.
 
 For a group, inspect current in-progress children first and use native parent/dependency readiness to select executable
 work. Keep epics, decisions, gates, and historical lifecycle records as coordination state rather than implementing them
 as code tasks. Older dStack feature molecules retain their existing records and blockers until an authorized migration.
+
+## Record progress and completion
+
+For unfinished work append the handoff and verify it was recorded.
+
+```bash
+set -o pipefail
+bd update "$id" --append-notes "$handoff" --json | jq -ce '.[] | {id,status,notes}'
+```
+
+For verified completion put the result and checks in the close reason once. Verify `closed` and the recorded evidence.
+
+```bash
+set -o pipefail
+bd close "$id" --reason "$result_and_evidence" --json | jq -ce '.[] | {id,status,close_reason}'
+```

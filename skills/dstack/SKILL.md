@@ -14,9 +14,14 @@ to resume after installing Beads.
 
 ## Work proportionally
 
-Match the depth of investigation, planning and reporting to the risk. Use established defaults for routine choices.
-Beyond required approvals, ask only when the answer changes the outcome, risk or authorized scope. Explain unfamiliar
-terms on first use and give the reason for consequential choices.
+Treat a local, reversible change with clear constraints as routine. Escalate the affected part if research reveals a
+breaking change, shared state, costly recovery or a consequential design choice. Ask only about decisions that change
+the outcome, risk or authorized scope. Explain consequential choices in the user's terms.
+
+For routine work, use a short checklist. Exercise the changed and preserved behavior through the real interface, follow
+[safe evidence](references/documentation.md#safe-evidence) when trying executable examples, and review the intended diff
+including new files. Preserve unrelated edits. Read only the reference sections needed for the current decision and
+reuse them across an immediate handoff.
 
 Handle bounded work directly. Use a fresh context when it materially improves focused investigation, independent review,
 or context isolation, and run it through the host's own mechanism, such as a subagent tool or a separate session. When
@@ -26,25 +31,34 @@ investigation.
 
 ## Investigate and decide
 
-Start from the relevant user-facing entry point, interface, or accepted task. Follow implementation, tests,
-documentation, and decisions only as needed to answer a concrete uncertainty. In a repository that uses Beads, earlier
-decisions can be in issues or in memories, which `bd memories <term>` searches. Prefer focused discovery over bulk
-reads. Return conclusions with supporting locations and unresolved uncertainty rather than acquisition history. Reuse
-evidence that still describes the same state; verify disputed or load-bearing claims instead of reacquiring everything.
+Start at the user's entry point or accepted task. Follow the relevant code, tests and guidance until the next decision
+is supported. Check relevant Beads issues or `bd memories <term>` for prior decisions. Carry conclusions, locations and
+check results into implementation and review. Revisit only changed inputs, disputed assumptions or missing evidence.
+Refresh live ownership and readiness before acting if they may have changed.
 
 Current accepted intent and observed behavior outrank stale memory or historical plans. Distinguish a demonstrated
 defect or reader problem from an optional preventive improvement. Stop when the evidence supports the next decision.
 
-Separate the problem from the suggested solution. Check whether existing behavior or a smaller change can meet the need.
-Weigh ongoing maintenance and compatibility before adding dependencies or abstractions. When evidence favors a different
-approach, recommend it and explain the tradeoff. Respect explicit constraints and resolve any change of scope with the
-user.
+What would still fail without the proposed change? Try the existing path or cite evidence. If it meets the need, show
+how to use it. Otherwise target the smallest remaining gap. Resolve scope changes with the user.
+
+For consequential design decisions, compare a credible alternative against the same requirements and failure cases.
+Explain which tradeoff decides the choice and what would change it. For persistent state, check how each design protects
+user edits and recovers from interruption. Cover concurrent changes and first use with no prior state. Skip this for
+routine choices.
+
+## Preserve compatibility
+
+Before changing a public interface, configuration or persisted format, establish how the unchanged version handles
+existing inputs at risk. Replay those inputs after the change through the same interface. Include a regression test for
+a credible collision or data loss. Consider previously accepted names and abbreviations, omitted defaults, old requests
+and saved data as applicable. Preserve behavior unless the user authorized a break. If a baseline is unavailable, record
+the remaining uncertainty.
 
 ## Respect authority
 
-The user authorizes each kind of action. Planning does not authorize implementation, and finishing one skill does not
-start the next: report the recommended next skill or command and stop unless the user already asked for it. Once
-implementation of an accepted scope is authorized, ordinary work inside that scope needs no repeated approval.
+Planning does not authorize implementation. Stop at the requested outcome unless the user has already authorized the
+next step. Ordinary work within an approved scope needs no repeated approval.
 
 Before acting on an approval or resuming work, check the relevant sources, decisions, Git state and any tracked work
 against the assumptions behind the accepted outcome. Read the results before writing, including before recording a plan.
@@ -62,10 +76,13 @@ action exceeds what was authorized.
 
 ## Preserve useful evidence
 
+Capture long build and test output in a log. Check the exit status and read the summary and relevant failures first.
+Keep the command, result and log location together. Reuse a passing check while its inputs and environment still match.
+Rerun affected checks after changes and honor any required final suite.
+
 Report passing, failing and unavailable checks distinctly. At a natural handoff keep the problem, accepted outcome,
 significant decisions, workspace and progress, verification evidence and limits, and next action in the existing Beads
 record for tracked work. Continue from that evidence without replaying the conversation.
 
-Load only the references required by the selected skill or execution path. Report the delivered result or
-recommendation, evidence limits and remaining work. When blocked, identify what is safe to keep, the smallest action
-that would unblock progress and how to resume.
+Report the delivered result or recommendation, evidence limits and remaining work. When blocked, identify what is safe
+to keep, the smallest action that would unblock progress and how to resume.

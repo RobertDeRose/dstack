@@ -1,7 +1,7 @@
 # Prepared assignments
 
-A fresh worker knows only what its brief says: it does not inherit the lead conversation, the loaded skills, or the
-repository instructions. Write the brief as ordinary prose sized to the work, and leave out what does not apply.
+Start a fresh worker without the lead conversation. Supply the relevant instructions and evidence explicitly. Write the
+brief as ordinary prose sized to the work, and leave out what does not apply.
 
 Every brief gives the worker:
 
@@ -31,9 +31,15 @@ code at a time. Ask it to report a material ambiguity rather than resolve it alo
 
 ## Review
 
-Give the accepted outcome, the diff snapshot and baseline including new files, and the implementer's claims with the
-locations of their verification receipts. The reviewer verifies those claims against the change, not the report. Review
-is read-only, and runtime checks need separate authority. Ask for supported findings with locations, evidence gaps, and
-a recommended action.
+Give a fresh reviewer a neutral brief with only these three parts.
 
-For plan review, give the proposed approach and the evidence still needed in place of a diff.
+- **Agreed requirements.** State the user need, acceptance criteria, constraints, behavior to preserve and binding
+  decisions. Include requirements settled only in conversation.
+- **Evidence.** Supply the baseline, complete change including new files and locations of raw checks. For plan review,
+  supply the proposal and evidence still needed instead of a diff.
+- **Assignment.** Request supported findings with locations, evidence gaps and a recommended action. Include applicable
+  instructions and permissions. Review is read-only and runtime checks require separate authority.
+
+Before sending, remove anything known only from the implementer's report, including paraphrases and warnings about its
+claims. Extract requirements from mixed records. Keep the implementer's reasoning and verdict with the lead until the
+independent assessment is complete, then reconcile the two.
