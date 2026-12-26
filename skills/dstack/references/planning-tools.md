@@ -1,21 +1,26 @@
 # Planning tools
 
+For existing work read `bd show ID --json` and `bd comments ID --json`. Keep the original ID and history.
+
 ## Check what changed during approval
 
 While gathering evidence, run [check-changes](../scripts/check-changes) with the repository-relative files you rely on.
-Include each relevant `--issue ID` and `--memory TERM` search. Keep the compact JSON in context. For example, with
-`scripts` pointing to the installed dstack scripts directory, run the first command before presenting the plan and the
-second after approval, before any write.
+Include each relevant `--issue ID` and `--memory TERM` search. Keep the selection, workspace and returned `since`
+reference to the private file. With `scripts` pointing to the installed scripts directory, run the first command before
+reading the selected evidence and the second after approval, before any write.
 
 ```bash
-"$scripts/check-changes" --memory timeout README.md src/config.py
-"$scripts/check-changes" --since "$previous_json"
+"$scripts/check-changes" --save --workspace --memory timeout README.md src/config.py
+"$scripts/check-changes" --since "$since"
 ```
 
-Pass the original JSON literally or via `--since -` on stdin. With `{"changed":{}}`, reuse the evidence. Otherwise
-inspect the named changes, including Git status and HEAD for a Git change. Decide whether the plan still holds. Check
-any uncovered assumptions directly. Without a baseline, recheck the relevant sources and Git and Beads state manually.
-Never take the initial snapshot after approval as proof that the plan is current.
+Quote the exact reference, including the leading `@` and trailing digest. A successful comparison can report changes.
+Reuse evidence only for unchanged inputs. Inspect changed files, tasks and decisions and check HEAD and status for Git
+changes. Recheck uncovered assumptions. If a reference is missing or invalid, manually revalidate the original scope,
+workspace and sources before writing. Never recapture a baseline after approval as proof of freshness.
+
+If temporary storage is unavailable, omit `--save` and pass the returned JSON literally or via `--since -` on stdin.
+Discard temporary evidence after the decision. Only durable Beads records support later continuation.
 
 ## Create durable work only after plan approval
 

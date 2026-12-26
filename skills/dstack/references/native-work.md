@@ -5,6 +5,10 @@ Beads is the authority for task state, dependencies, claims, decisions and compl
 
 ## Locate the workspace
 
+If preflight is unavailable, verify `git rev-parse --show-toplevel`, `git status --short --branch`, `bd --version`
+(1.2.2+), `bd where --json` and `bd status --json` directly. On failure stop with cause and recovery steps. Only
+confirmed missing tracking for new work has a setup path. Locate the original workspace for existing IDs.
+
 Use `bd where --json` to identify the active workspace for the intended Git repository. Preserve valid worktree
 redirects. An external override, unexpected location, migration, unhealthy workspace or ambiguous failure requires
 diagnosis before proceeding. Explain the issue and how to retry. Never initialize as a repair.
@@ -25,12 +29,17 @@ back to a different mode. Initialization grants no permission to create issues.
 
 ## Read only the selected work
 
-Reuse fresh [task-context](../scripts/task-context) output from planning or run it once with the full ID. It includes
-the workspace, Git status, selected issue, comments and membership in the complete native ready set. Without the helper,
-verify the workspace, inspect Git status and use `bd show "$id" --json` plus `bd comments "$id" --json` for relevant
-history. Filter broad results inside the tool call so only selected records enter the conversation.
+Use `--compact` for routine context. For disputed evidence or richer metadata omit it. Reuse fresh
+[task-context](../scripts/task-context) output from planning or run it once with the full ID. It includes the workspace,
+Git status, selected issue, comments and membership in the complete native ready set. Without the helper, verify the
+workspace, inspect Git status and use `bd show "$id" --json` plus `bd comments "$id" --json` for relevant history.
+Filter broad results inside the tool call so only selected records enter the conversation.
 
 ## Verify each write once
+
+For a single claim or close, the read-only `task-context ID --result claim` or `--result close` filter reads the native
+response on stdin. It never runs the write. Treat missing scope fields as unknown until verified. Without these modes
+use the examples below.
 
 Use the successful command's JSON to verify the exact ID and changed fields. Keep only the fields shown below in
 context. Enable shell `pipefail` when filtering so Beads errors propagate. If `jq` or `pipefail` is unavailable, run the
@@ -46,12 +55,16 @@ failed/truncated query is not readiness evidence, and an empty ready result is n
 Stop for a blocker or another actor's claim. Preserve the configured actor and resume their existing claim directly.
 Otherwise claim only the selected authorized ready task atomically. Verify `in_progress` and that the assignee is the
 current actor. Compare the returned scope, design and acceptance with the approved task before editing. Fetch missing
-fields and resolve material differences or claim conflicts before proceeding.
+fields and resolve material differences or claim conflicts before proceeding. Reuse the verified claim during continuous
+work. A second task lookup is needed only when evidence is incomplete, inconsistent or potentially stale, including
+after interruptions, possible competing updates or an expired lease.
 
 ```bash
 set -o pipefail
 bd update "$id" --claim --json | jq -ce '.[] | {id,status,assignee,description,design,acceptance_criteria}'
 ```
+
+Use `bd worktree` when isolation helps. Worktrees share the database and claims.
 
 For a group, inspect current in-progress children first and use native parent/dependency readiness to select executable
 work. Keep epics, decisions, gates, and historical lifecycle records as coordination state rather than implementing them

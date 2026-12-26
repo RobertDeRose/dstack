@@ -7,9 +7,11 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
-from _native import bd, fail, read, root, workspace
+from _native import bd, fail, git, read, root, workspace
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--plan", action="store_true", help="include Git status and the native issue count")
+args = parser.parse_args()
 repo = root()
 version = read("bd", "--version")
 match = re.search(rb"\b(\d+)\.(\d+)\.(\d+)\b", version.stdout)
@@ -22,4 +24,9 @@ path = workspace(repo)
 status = bd("status")
 if not isinstance(status, dict) or not isinstance(status.get("summary"), dict):
     fail("Unexpected bd status result")
-print(json.dumps({"root": str(repo), "bd": match[0].decode(), "workspace": path}))
+report = {"root": str(repo), "bd": match[0].decode(), "workspace": path}
+if args.plan:
+    report["git"] = git("status", "--short", "--branch")
+    count = status["summary"].get("total_issues")
+    report["total_issues"] = count if type(count) is int and count >= 0 else None
+print(json.dumps(report))

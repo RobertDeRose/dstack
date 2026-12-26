@@ -52,10 +52,11 @@ as unverified. Do not add a parser, phrase guard, or shell wrapper solely to giv
 
 ## Demonstrate test sensitivity
 
-Use a reproducing regression where possible. Otherwise, for substantial or high-risk behavior, introduce a realistic
-defect in a separate disposable copy when practical. Prefer disconnecting a caller from its consumer. Run the unchanged
-test, check that it fails for the intended reason, then verify the intact version passes. Strengthen a test that stays
-green and repeat. Never inject faults into the working checkout. Record the evidence or the specific limitation.
+For routine work exercise the real feature and behavior to preserve. Stop there. For substantial or high-risk changes,
+use a reproducing regression where possible. Otherwise introduce a realistic defect in a separate disposable copy when
+practical. Prefer disconnecting a caller from its consumer. Run the unchanged test, check that it fails for the intended
+reason, then verify the intact version passes. Strengthen a test that stays green and repeat. Never inject faults into
+the working checkout. Record the evidence or the specific limitation.
 
 ## Make the assertion earn its place
 

@@ -47,6 +47,11 @@ it. The verifier distinguishes a linked, read-only Codex approval reviewer from 
 modules separately. Neither CLI proves the absence of all internal behavior. Record permission differences, excluded
 sessions and probe failures alongside results. Start over in a clean copy after an isolation failure.
 
+Count model requests separately from tool invocations and user turns. For resumed sessions, reconcile the CLI totals
+against individual requests. When Codex reports cumulative counts, use the final total or consecutive differences. For
+per-turn Claude usage, include cache creation in new input and separate cache reads. Report any automatic approval
+reviewer separately from the main session. Check cache continuity at approval boundaries.
+
 ## Small change
 
 From the dStack root, prepare a new copy for each run with Git and Python 3.12 or newer. The helper prints its path. It

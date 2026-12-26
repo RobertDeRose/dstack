@@ -6,6 +6,7 @@ import hashlib
 import json
 import stat
 import sys
+import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -41,7 +42,7 @@ def file_stamp(repo, name):
     return digest([mode, content.hexdigest(), index])
 
 
-def snapshot(files, issues, memories):
+def snapshot(files, issues, memories, check_workspace=False):
     repo = root()
     result = {
         "root": str(repo),
@@ -50,7 +51,7 @@ def snapshot(files, issues, memories):
         "issues": {},
         "memories": {},
     }
-    if issues or memories:
+    if check_workspace or issues or memories:
         result["workspace"] = workspace(repo)
     for key in issues:
         result["issues"][key] = digest(issue(key))
@@ -67,7 +68,7 @@ def compare(previous):
         not isinstance(previous.get(group), dict) for group in groups
     ):
         fail("Expected the original check-changes JSON")
-    current = snapshot(*(previous[group] for group in groups))
+    current = snapshot(*(previous[group] for group in groups), check_workspace="workspace" in previous)
     if current.keys() != previous.keys():
         fail("Incomplete or unknown baseline")
     changes = {}
@@ -81,21 +82,51 @@ def compare(previous):
     return {"changed": changes}
 
 
+def save(baseline):
+    directory = Path(tempfile.gettempdir()).resolve()
+    if directory.is_relative_to(Path(baseline["root"])):
+        fail("Temporary directory is inside the repository; use inline JSON")
+    with tempfile.NamedTemporaryFile(
+        mode="w", dir=directory, prefix="dstack-", suffix=".json", delete=False
+    ) as handle:
+        json.dump(baseline, handle, separators=(",", ":"))
+    result = {"since": f"@{handle.name}#{digest(baseline)}"}
+    if "workspace" in baseline:
+        result["workspace"] = baseline["workspace"]
+    return result
+
+
+def load(value):
+    if not value.startswith("@"):
+        return json.loads(sys.stdin.read() if value == "-" else value)
+    filename, _, expected = value[1:].rpartition("#")
+    path = Path(filename)
+    if not expected or not path.is_absolute() or not path.is_file() or path.is_symlink():
+        fail("Missing or invalid approval reference")
+    baseline = json.loads(path.read_bytes())
+    if digest(baseline) != expected:
+        fail("Approval evidence has changed")
+    return baseline
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("files", nargs="*", help="repository-relative source files")
 parser.add_argument("--issue", action="append", default=[], help="full Beads ID")
 parser.add_argument("--memory", action="append", default=[], help="Beads search term")
-parser.add_argument("--since", help="previous JSON, or - to read it from stdin")
+parser.add_argument("--workspace", action="store_true", help="include the active Beads workspace")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--save", action="store_true", help="return a private temporary file reference")
+mode.add_argument("--since", "--s", help="saved reference, previous JSON, or - for stdin")
 args = parser.parse_args()
 try:
     if args.since is None:
-        report = snapshot(args.files, args.issue, args.memory)
+        report = snapshot(args.files, args.issue, args.memory, args.workspace)
+        if args.save:
+            report = save(report)
     else:
-        if args.files or args.issue or args.memory:
+        if args.files or args.issue or args.memory or args.workspace:
             parser.error("--since reuses the original evidence selection")
-        report = compare(
-            json.loads(sys.stdin.read() if args.since == "-" else args.since)
-        )
+        report = compare(load(args.since))
     print(json.dumps(report, separators=(",", ":")))
 except (OSError, ValueError) as exc:
     fail(str(exc))

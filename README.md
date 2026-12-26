@@ -20,7 +20,9 @@ Prefer to build later? Say **Approve** to record the plan and stop. Use `impleme
 For a small, low-risk change, a request that settles the scope, expected behavior and constraints confirms intent. For
 uncertain, exploratory or consequential work, the agent asks you to confirm the goal before investigating. You can also
 ask for that extra checkpoint. Ask for a proposal only to stop there. You always review the plan before it becomes a
-task.
+task. For one routine change, the agent can go straight from that approval to a single Bead, a regression test and
+delivery if you requested it. Substantial or high-risk changes also need evidence that the test catches the intended
+defect.
 
 **[Start in an empty directory](docs/src/getting-started/index.md)** for the complete example, including setup and
 verification.
@@ -49,7 +51,7 @@ Tracked work requires Git and the [Beads CLI](https://github.com/gastownhall/bea
 1.2.2 or newer and offers local-only setup for new work with your permission. With Python 3.9 or newer, the agent can
 use three [read-only helpers](docs/src/reference/skills.md#read-only-helpers) to combine routine checks. Otherwise it
 runs the Git and Beads checks directly. A separate [check-output helper](docs/src/reference/skills.md#check-output)
-keeps verbose test logs available while showing a short excerpt.
+keeps full test logs available while reporting the status and any failure excerpts.
 
 ## Use
 

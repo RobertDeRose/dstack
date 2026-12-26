@@ -41,9 +41,11 @@ def excerpt(log, failed):
 
 def main():
     sys.stdout.reconfigure(errors="backslashreplace")
-    parser = argparse.ArgumentParser(description=__doc__, usage="%(prog)s COMMAND [ARG ...]")
+    parser = argparse.ArgumentParser(description=__doc__, usage="%(prog)s [--quiet] COMMAND [ARG ...]")
+    parser.add_argument("--quiet", action="store_true", help="only show excerpts for failures")
     parser.add_argument("command", nargs=argparse.REMAINDER)
-    command = parser.parse_args().command
+    args = parser.parse_args()
+    command = args.command
     if not command:
         parser.error("a check command is required")
     with tempfile.NamedTemporaryFile(prefix="dstack-", suffix=".log", delete=False) as log:
@@ -55,8 +57,14 @@ def main():
             return 127 if isinstance(exc, FileNotFoundError) else 126
     status = result.returncode
     print(f"exit: {status}" if status >= 0 else f"signal: {-status}")
-    with open(log.name, "rb") as recorded:
-        excerpt(recorded, status != 0)
+    try:
+        with open(log.name, "rb") as recorded:
+            if status or not args.quiet:
+                excerpt(recorded, status != 0)
+    except OSError as exc:
+        print(f"verification log unavailable: {exc}", file=sys.stderr)
+        if not status:
+            return 1
     return status if status >= 0 else 128 - status
 
 

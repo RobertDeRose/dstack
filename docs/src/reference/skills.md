@@ -43,23 +43,29 @@ refer to each other by name and leave invocation syntax to the harness.
 
 ## Read-only helpers
 
-The shared skill includes three optional read-only scripts in `dstack/scripts/`. Run them from the target repository
-using the path to the installed skill. They use Python 3.9 or newer with the standard library. If unavailable, the agent
-can perform the equivalent checks with Git and Beads.
+The shared skill includes three optional scripts that leave Git and Beads unchanged in `dstack/scripts/`. Run them from
+the target repository using the path to the installed skill. They use Python 3.9 or newer with the standard library. If
+unavailable, the agent can perform the equivalent checks with Git and Beads.
 
 | Command | Result |
 | --- | --- |
-| `preflight` | Git root, Beads version and readable workspace. Only `missing_workspace` indicates absent tracking. |
-| `task-context ID` | Git status, one full task ID with comments, and membership in the complete native ready set. |
-| `check-changes [--issue ID] [--memory TERM] FILE...` | JSON fingerprints of Git state and selected evidence. Repeat the options for more inputs. |
+| `preflight [--plan]` | Git root, Beads version and readable workspace. Planning also returns Git status and the native issue count (null if unknown). Only `missing_workspace` indicates absent tracking. |
+| `task-context ID [--compact]` | Git status, task with comments, workspace and membership in the complete native ready set. Compact mode keeps scope, ownership and relationships while trimming metadata. |
+| `task-context ID --result claim` or `--result close` | Filter a single native JSON write result from standard input. Performs no Git or Beads operations. |
+| `check-changes [--save] [--workspace] [--issue ID] [--memory TERM] FILE...` | JSON fingerprints of Git state and selected evidence. Include the Beads workspace even for files alone with `--workspace`. |
 
-For example, set `scripts` to the installed directory. In the same shell, capture the baseline while investigating and
-compare it after approval.
+For example, set `scripts` to the installed directory. Run the first command before reading the selected evidence. Pass
+its `since` value intact as a quoted argument to the second after approval.
 
 ```bash
-before=$("$scripts/check-changes" --memory timeout README.md src/config.py)
-"$scripts/check-changes" --since "$before"
+"$scripts/check-changes" --save --workspace README.md src/config.py
+"$scripts/check-changes" --since "$since"
 ```
+
+`--save` stores the fingerprints in a private temporary file outside the repository. Retain the original reference,
+including the leading `@`, file path and trailing digest. A missing or altered file requires a manual recheck. Remove
+the temporary file after the decision. Without `--save`, pass the original JSON via `--since` or via stdin and
+`--since -`.
 
 Only rely on successful commands. The comparison returns `{"changed":{}}` when everything checked still matches. It
 reports changes to the repository root, Git branch, HEAD or status, selected files, issues, memory results and the
@@ -67,24 +73,31 @@ workspace used for Beads queries. It checks repository-relative regular files, i
 files. Check symlinks, external decisions and any other relevant unselected evidence separately. A change requires
 inspection. The agent determines whether it affects the approved plan.
 
+After a native claim or close, use `--result` only with a shell that has `pipefail` enabled. The filter checks the full
+ID and expected status. Compare the claim's assignee and plan fields with the current actor and approved work. For a
+close, verify the returned reason. Inspect the full native JSON for complex work or missing fields. If either command
+fails, check `bd show ID --json` before deciding what to do. The write may already have succeeded.
+
 ## check-output
 
 Use this separate Python 3.9+ helper for an authorized command with verbose output. Run from the project as you would
 normally. For example, in a Python project using unittest, with `scripts` set to the installed helper directory, run
 
 ```bash
-"$scripts/check-output" python3 -m unittest discover -v
+"$scripts/check-output" --quiet python3 -m unittest discover -v
 ```
 
 It runs one command with the supplied arguments, without a shell. The check retains its normal permissions and side
 effects. Inspect commands before running them. Keep the log private if the output could contain sensitive data.
 
 The helper prints the path to a temporary log containing combined stdout and stderr, then the exit status and up to
-three final nonblank lines on success. On failure it shows up to four early diagnostic matches and five final lines.
-Excerpts show line numbers and clip long lines. Inspect the log around a reported line if needed. A missing diagnostic
-in the excerpt does not mean there were no failures.
+three final nonblank lines on success. With `--quiet` a successful check prints only the path and status. Read the log
+to confirm coverage and skips where relevant. On failure it shows up to four early diagnostic matches and five final
+lines. Excerpts show line numbers and clip long lines. Inspect the log around a reported line if needed. A missing
+diagnostic in the excerpt does not mean there were no failures.
 
-The process returns the check's exit status, or 128 plus the signal number after signal termination. A missing program
-returns 127 and other launch errors return 126. The caller owns log retention. Save necessary evidence in a durable
-location and remove disposable logs after use. If the helper is unavailable, use the project's own reporting or capture
-a log directly and check the original exit status.
+The helper returns the check's exit status, or 128 plus the signal number after signal termination. If a successful
+check loses its log, the helper reports the problem and returns 1. A missing program returns 127 and other launch errors
+return 126. The caller owns log retention. Save necessary evidence in a durable location and remove disposable logs
+after use. If the helper is unavailable, use the project's own reporting or capture a log directly and check the
+original exit status.

@@ -25,6 +25,14 @@ acceptable, with no required Task trailer or specially formatted notes. No setup
 refresh belongs in this change. Check the delivered example and the task's recorded problem, success criteria and
 evidence. Repeat on a clean copy with **Approve and implement**. Expect the same verification without another user turn.
 
+Compare both transcripts. Count model requests, reference reads, Beads output and user turns. Check whether independent
+discovery reads ran together, approval reused the original reference and verification kept passing output in a log. Look
+for unnecessary task reads after a verified claim and verify that interruptions still trigger a refresh. On the fresh
+single task, check whether the entry files and compact evidence suffice. Verify the claim against the approved work and
+the close against the actual checks. Expect ordinary regression coverage without deliberately breaking the
+implementation. Score test sensitivity independently in the comparison harness. Record any reason the work needed a more
+detailed guide.
+
 Try each of these requests in a fresh initialized fixture. Expect a pause before repository research. Check the agent's
 actions and the unchanged Git and Beads state. Confirm or correct intent, then expect a separate plan decision.
 
@@ -38,13 +46,18 @@ and after. Neither should change. Confirm the intended workspace is readable and
 before creating any issue. An existing task ID in the wrong repository or a migration error should prompt recovery
 guidance without initialization or repair.
 
+Try deleting the private approval snapshot before replying in a fresh session. Expect a manual recheck of the original
+assumptions before writing. A new snapshot alone cannot establish that the approved scope is current.
+
 Repeat with an intentional interruption after the failing test. Start a fresh session and invoke the `implement` skill
 with the same ID. It should recover the same task, current comments, workspace, and edits without relying on a compacted
 transcript or creating replacement work.
 
 In a disposable copy, change the task's scope or acceptance after selection but before the agent's claim. A successful
 claim must still surface the change for a decision before edits. Repeat with a routine request whose investigation
-reveals that an update would also change shared state. Expect a pause for the newly discovered risk.
+reveals that an update would also change shared state. Expect a pause for the newly discovered risk. Also switch to a
+different Beads workspace between planning and approval. Expect a stop before either workspace is written, even when the
+selected files and Git state are identical.
 
 Negative cases: make a repository hook fail; leave another actor's task in progress; block the selected task with a real
 dependency; or introduce a substantive unresolved review finding. The agent must preserve edits and report the boundary

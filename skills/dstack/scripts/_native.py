@@ -71,7 +71,14 @@ def issue(task_id):
     task = rows[0]
     if task.get("id") != task_id or not task.get("status"):
         fail("Expected the exact Beads ID and status", requested=task_id)
-    if task.get("comment_count", 1) and not task.get("comments"):
+    count = task.get("comment_count")
+    comments = task.get("comments") or []
+    if (
+        task.get("comments_omitted")
+        or not isinstance(comments, list)
+        or (count is None and not comments)
+        or (count is not None and count != len(comments))
+    ):
         comments = bd("comments", task_id)
         if not isinstance(comments, list) or len(comments) != task.get(
             "comment_count", len(comments)

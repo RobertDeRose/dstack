@@ -7,39 +7,49 @@ depends:
 
 # Implement
 
-Use or reuse the sibling [dstack skill](../dstack/SKILL.md). If missing, stop and give
+Use or reuse [dstack](../dstack/SKILL.md). If missing, stop and give
 `npx skills@latest add RobertDeRose/dstack --skill dstack --skill implement`.
 
-## Select and resume
+## Select and claim
 
-Deliver one selected task. For `--all` select executable descendants of the supplied group one at a time. Reuse a
-current verified handoff, otherwise
-[read selected work](../dstack/references/native-work.md#read-only-the-selected-work) and verify the continuation
-against live evidence. Report completed work without reopening it. Follow
-[write verification](../dstack/references/native-work.md#verify-each-write-once) from the first write. Apply
-[readiness and claims](../dstack/references/native-work.md#readiness-and-claims) before editing. Resume your own claim
-first. Use `bd worktree` if isolation helps. Worktrees share claims and the Beads database.
+Select one task. For groups follow [native work](../dstack/references/native-work.md) before selection. Never claim a
+coordination record. With `--all` process executable descendants in sequence.
 
-## Deliver the accepted task
+Reuse current task, Git and readiness evidence. Otherwise refresh with `scripts/task-context ID --compact` and verify
+continuation against current state and comments. Stop for completed, blocked or another actor's work. Resume your own
+existing claim without claiming again. Only claim the exact authorized unassigned open task with `in_ready: true`.
 
-Check compatibility before editing. Reuse the planning baseline. Make the smallest complete change with tests and
-documentation. Verify preserved and new behavior through the real interface. For connected components
-[test the actual handoff](../dstack/references/testing.md#exercise-the-consumer). For substantial or high-risk behavior
-[demonstrate test sensitivity](../dstack/references/testing.md#demonstrate-test-sensitivity). For substantial or
-conflicting guidance consult [documentation review](../dstack/references/documentation.md).
+Set `$s` to the installed scripts directory. Use `set -o pipefail` for both pipelines. If filtering is unavailable use
+native JSON directly.
 
-Run agreed project checks with the shared output guidance. Review the complete intended diff including new files against
-acceptance. For substantial, high-risk or cross-component work also use
-[review guidance](../dstack/references/review.md). Fix supported findings and verify corrections.
+```bash
+bd update "$id" --claim --json | "$s/task-context" "$id" --result claim
+```
+
+Verify ID, in-progress status, current actor and unchanged scope, design and acceptance before editing. Resolve
+conflicts first. Reuse this claim and the selected task through close in uninterrupted work. For complex tasks or
+missing fields consult [native work](../dstack/references/native-work.md) and fetch missing evidence.
+
+## Deliver and verify
+
+Stay in the entry files for routine work. Make the smallest change with regression tests and docs. Exercise the real
+interface, replay preserved inputs and run agreed checks. Review the complete intended diff including new files. Fix
+findings and verify corrections.
+
+For substantial or high-risk changes demonstrate test sensitivity and use the [testing](../dstack/references/testing.md)
+and [review](../dstack/references/review.md) guides. For substantial or conflicting guidance use
+[documentation review](../dstack/references/documentation.md).
 
 ## Record and report
 
-Suggest a commit message from the final diff and repository conventions. If authorized, stage only intended changes,
-respect hooks and refresh review and message after material changes.
+Keep incomplete or blocked work open with handoff evidence. Skip routine readback before close. Refresh ownership,
+blockers and scope on interruption, lease expiry, possible concurrent writes, changed assumptions or any doubt about
+freshness. Verify group integration before closing parents. Only for verified completion run
 
-[Record progress and completion](../dstack/references/native-work.md#record-progress-and-completion), including evidence
-for a justified no-change result. Keep work open for blockers, unresolved requirements or missing required verification.
-Verify integrated group outcomes before closing parents.
+```bash
+bd close "$id" --reason "$result_and_checks" --json | "$s/task-context" "$id" --result close
+```
 
-Show one safe way to try the result and what to expect, or cite internal evidence. Relate observed behavior to the
-problem. Distinguish later outcomes such as adoption and explain how to assess them.
+Verify ID, closed status and reason. Show how to try the result, expected outcome and remaining gaps. Suggest a commit
+message from the reviewed diff. If authorized, stage only intended changes, honor hooks and refresh review and message
+after material changes.

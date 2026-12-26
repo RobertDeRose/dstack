@@ -51,6 +51,28 @@ class CheckOutput(unittest.TestCase):
         self.assertIn("all passed", text)
         self.assertLess(len(text), 200)
 
+    def test_quiet_success_keeps_log_and_failure_keeps_diagnostics(self):
+        log, text = self.invoke("--quiet", sys.executable, "-c", "print('passed')")
+        self.assertEqual(text, "exit: 0")
+        self.assertEqual(log.read_bytes(), b"passed\n")
+        failed, text = self.invoke(
+            "--quiet", sys.executable, "-c", "print('error: failed'); raise SystemExit(4)", status=4
+        )
+        self.assertIn("exit: 4", text)
+        self.assertIn("error: failed", text)
+        self.assertNotEqual(log, failed)
+
+    @unittest.skipUnless(os.name == "posix", "can unlink an open log")
+    def test_quiet_missing_log_invalidates_success(self):
+        result = subprocess.run(
+            [sys.executable, SCRIPTS / "check-output", "--quiet", sys.executable, "-c",
+             "import pathlib; next(pathlib.Path.cwd().glob('dstack-*.log')).unlink()"],
+            cwd=self.root, env=dict(os.environ, TMPDIR=str(self.root)), text=True, capture_output=True, timeout=15,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("exit: 0", result.stdout)
+        self.assertIn("verification log unavailable", result.stderr)
+
     def test_failure_before_progress_and_very_long_lines(self):
         body = (
             "import os\n"
@@ -99,10 +121,13 @@ class Helpers(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         home = Path(temp.name).resolve()
+        self.temp = home / "temporary files #1"
+        self.temp.mkdir()
         self.repo = home / "project"
         self.repo.mkdir()
         self.env = {
             "HOME": str(home),
+            "TMPDIR": str(self.temp),
             "PATH": os.environ["PATH"],
             "GIT_CONFIG_NOSYSTEM": "1",
         }
@@ -151,6 +176,32 @@ class Helpers(unittest.TestCase):
         self.command("git", "commit", "--allow-empty", "-qm", "next")
         self.assertEqual(self.changed(before), {"git": True})
 
+    def test_saved_evidence_across_processes(self):
+        source = self.repo / "first draft"
+        source.write_text("one")
+        saved = self.helper("check-changes", "--save", source.name)
+        ref = saved["since"]
+        self.assertNotIn(source.name, ref)
+        path = Path(ref[1:].rpartition("#")[0])
+        self.assertEqual(path.parent, self.temp)
+        if os.name == "posix":
+            self.assertEqual(path.stat().st_mode & 0o077, 0)
+        self.assertEqual(self.helper("check-changes", "--since", ref), {"changed": {}})
+        source.write_text("two")
+        changed = self.helper("check-changes", "--since", ref)
+        self.assertEqual(changed, {"changed": {"files": [source.name]}})
+        other = self.helper("check-changes", "--save", source.name)["since"]
+        self.assertNotEqual(ref, other)
+        path.write_text(json.dumps(self.helper("check-changes", source.name)))
+        self.helper("check-changes", "--since", ref, fails=True)
+        path.unlink()
+        self.helper("check-changes", "--since", ref, fails=True)
+        self.command(sys.executable, SCRIPTS / "check-changes", "--since", other, "--save", fails=True)
+        self.assertEqual(self.helper("check-changes", "--s", other), {"changed": {}})
+        self.env["TMPDIR"] = str(self.repo)
+        self.helper("check-changes", "--save", source.name, fails=True)
+        self.assertEqual(list(self.repo.glob("dstack-*.json")), [])
+
     def test_reject_unsupported_sources_and_incomplete_baselines(self):
         (self.repo / "link").symlink_to(self.repo.parent)
         for path in ("../other", "link/other", ".git/HEAD", ".beads/config.yaml", "."):
@@ -180,6 +231,60 @@ esac
         self.env["READY"] = "[]"
         self.helper("task-context", "p-2", fails=True)
 
+    def test_compact_fetches_omitted_comments_or_rejects_incomplete_history(self):
+        fake = self.repo / "bd"
+        fake.write_text("""#!/bin/sh
+case "$2" in
+    where) printf '{"path":"%s/.beads"}' "$PWD" ;;
+    show) echo '[{"id":"p-1","status":"open","comments_omitted":true,
+                  "comment_count":2,"comments":[{"text":"First"}]}]' ;;
+    comments) echo "$HISTORY" ;;
+    ready) echo '[{"id":"p-1"}]' ;;
+    *) exit 2 ;;
+esac
+""")
+        fake.chmod(0o755)
+        self.env.update(PATH=f"{self.repo}:{self.env['PATH']}", HISTORY="[]")
+        self.helper("task-context", "p-1", "--compact", fails=True)
+        history = [{"text": "First"}, {"text": "Changed decision"}]
+        self.env["HISTORY"] = json.dumps(history)
+        task = self.helper("task-context", "p-1", "--compact")["issue"]
+        self.assertEqual(task["comments"], history)
+        self.assertNotIn("comments_omitted", task)
+
+    def test_write_projection_needs_one_complete_matching_result(self):
+        # Filtering stdin must not need a live workspace or invoke a Beads write.
+        row = {
+            "id": "p-1", "title": "Update", "issue_type": "task",
+            "assignee": "Trial", "status": "in_progress", "description": "Timeout",
+            "design": "Update default", "acceptance_criteria": "45 seconds",
+            "notes": "Keep the override", "created_at": "irrelevant",
+        }
+
+        def project(payload, operation="claim", fails=True):
+            return self.helper(
+                "task-context", "p-1", "--result", operation,
+                stdin=payload, fails=fails,
+            )
+
+        projected = project(json.dumps([row]), fails=False)
+        self.assertNotIn("created_at", projected)
+        for field in ("id", "assignee", "status", "title", "description",
+                      "design", "acceptance_criteria", "notes"):
+            self.assertEqual(projected[field], row[field])
+        for data in ([], [row, row], row, [None], [{"error": "failed"}]):
+            project(json.dumps(data))
+        project("not JSON")
+        for field, value in (("id", "p-2"), ("status", "closed"), ("assignee", ""),
+                             ("assignee", None), ("assignee", 4)):
+            project(json.dumps([{**row, field: value}]))
+        del row["design"], row["acceptance_criteria"]
+        sparse = project(json.dumps([row]), fails=False)
+        self.assertIsNone(sparse["acceptance_criteria"])
+        self.assertIsNone(sparse["design"])
+        project(json.dumps([row]), "close")
+        project(json.dumps([{**row, "status": "closed"}]), "close")
+
     @unittest.skipUnless(shutil.which("bd"), "requires Beads")
     def test_real_tracking_and_decisions(self):
         self.assertEqual(
@@ -195,27 +300,65 @@ esac
             "--skip-hooks",
         )
         self.assertEqual(self.helper("preflight")["root"], str(self.repo))
+        plan = self.helper("preflight", "--plan")
+        self.assertEqual(plan["total_issues"], 0)
+        self.assertEqual(plan["git"], self.command("git", "status", "--short", "--branch"))
+        baseline = self.helper("check-changes", "--workspace")
+        self.assertEqual(baseline["workspace"], str(self.repo / ".beads"))
+        self.assertEqual(self.changed(baseline), {})
+        self.assertEqual(self.changed(dict(baseline, workspace="/different")), {"workspace": True})
         one, two = [
             self.command("bd", "create", title, "--silent")
             for title in ("Review", "Build")
         ]
+        self.assertEqual(self.helper("preflight", "--plan")["total_issues"], 2)
         self.command("bd", "comments", "add", two, "Preserve stdout")
         context = self.helper("task-context", two)
         self.assertTrue(context["in_ready"])
         self.assertEqual(context["issue"]["comments"][0]["text"], "Preserve stdout")
         self.assertNotIn(one, json.dumps(context))
+        compact = self.helper("task-context", two, "--compact")
+        self.assertEqual(compact["in_ready"], context["in_ready"])
+        self.assertEqual(compact["issue"]["comments"], context["issue"]["comments"])
+        self.assertEqual(compact["workspace"], context["workspace"])
+        self.assertEqual(compact["git"], context["git"])
+        self.assertNotIn("created_at", compact["issue"])
         self.command("bd", "dep", "add", two, one)
         blocked = self.helper("task-context", two)
         self.assertFalse(blocked["in_ready"])
+        self.assertFalse(self.helper("task-context", two, "--compact")["in_ready"])
         self.assertEqual(blocked["issue"]["status"], "open")
-        before = self.helper("check-changes", "--issue", two, "--memory", "timeout")
-        self.assertEqual(self.changed(before), {})
+        saved = self.helper("check-changes", "--save", "--issue", two, "--memory", "timeout")
+        self.assertEqual(saved["workspace"], plan["workspace"])
+        self.assertEqual(self.helper("check-changes", "--since", saved["since"]), {"changed": {}})
         self.command("bd", "comments", "add", two, "Preserve stderr")
         self.command("bd", "remember", "Set timeout to 45")
         self.assertEqual(
-            self.changed(before), {"issues": [two], "memories": ["timeout"]}
+            self.helper("check-changes", "--since", saved["since"])["changed"],
+            {"issues": [two], "memories": ["timeout"]},
         )
         self.assertEqual(self.command("git", "status", "--porcelain"), "")
+        # Simulate a second actor changing acceptance between selection and claim.
+        selected = self.command(
+            "bd", "create", "Timeout", "--type", "task", "--description", "Read",
+            "--design", "CLI", "--acceptance", "30 seconds", "--silent",
+        )
+        initial = self.helper("task-context", selected, "--compact")
+        self.assertTrue(initial["in_ready"])
+        self.assertEqual(initial["issue"]["acceptance_criteria"], "30 seconds")
+        self.command("bd", "update", selected, "--acceptance", "45 seconds")
+        result = self.command("bd", "update", selected, "--claim", "--json")
+        claimed = self.helper("task-context", selected, "--result", "claim", stdin=result)
+        self.assertEqual(claimed["acceptance_criteria"], "45 seconds")
+        self.assertEqual(claimed["status"], "in_progress")
+        self.assertTrue(claimed["assignee"])
+        self.assertEqual(
+            self.helper("task-context", selected, "--compact")["issue"]["assignee"],
+            claimed["assignee"],
+        )
+        result = self.command("bd", "close", selected, "--reason", "Verified", "--json")
+        closed = self.helper("task-context", selected, "--result", "close", stdin=result)
+        self.assertEqual(closed, {"id": selected, "status": "closed", "close_reason": "Verified"})
         self.env["BEADS_DIR"] = str(self.repo.parent / "override")
         self.assertNotEqual(
             self.helper("preflight", fails=True)["error"], "missing_workspace"

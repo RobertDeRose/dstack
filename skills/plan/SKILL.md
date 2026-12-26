@@ -7,56 +7,57 @@ depends:
 
 # Plan
 
-## Preflight
+Ask for the request if missing.
 
-Ask for the request if missing. Run the sibling [preflight](../dstack/scripts/preflight) once from the target project.
-If unavailable, check `git rev-parse --show-toplevel`, `bd --version` (1.2.2+), `bd where --json` and
-`bd status --json`. For missing tracking see
-[workspace setup](../dstack/references/native-work.md#locate-the-workspace). Locate existing work first. Offer setup
-only for a clearly absent workspace and new work. Otherwise stop on failure with cause and retry instructions. Never
-repair, migrate or install tools here.
+## Step 1 — Confirm intent
 
-## Step 1 — Confirm the user's intent
-
-Establish user, problem, observable outcome, scope and constraints before research. A clear request settles intent for a
-bounded low-risk change. Continue in this turn. For ambiguous, exploratory or consequential work, or a requested
-checkpoint, restate the goal and wait for confirmation before investigating. Ask only material questions. Confirm
-corrections. Intent confirmation never approves a plan.
+Identify user, problem, result, scope and constraints. A clear, local, low-risk request confirms intent. For ambiguous,
+exploratory or consequential work, or a requested checkpoint, restate the goal and wait for confirmation before
+research. Ask only material questions. Confirm corrections.
 
 ## Step 2 — Load the shared workflow
 
-Use the sibling [dstack skill](../dstack/SKILL.md). If missing, stop and give
-`npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan`. Defer recording and delivery guidance until
-authorized.
+After confirmation, load [dstack](../dstack/SKILL.md), run `scripts/preflight --plan` from that skill and search for the
+relevant source in one exchange. If the shared skill is missing, stop and give
+`npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan`. For one routine task use these two files only.
+Defer `implement` until delivery is authorized.
 
 ## Step 3 — Gather the planning context
 
-Preserve Git and task state. Check Git status. For an existing ID read `bd show` and `bd comments` with the ID and
-`--json`. Apply the shared investigation method to relevant callers, tests, docs, decisions and project checks. Find the
-cause of a bug. Use focused safe probes. Defer full suites to delivery. If routine work proves consequential or scope,
-intent or risk changes materially, pause for renewed confirmation.
+Use [preflight](../dstack/scripts/preflight)'s Git status and native issue count. Inspect relevant tasks unless the
+count is zero. On preflight failure use [workspace guidance](../dstack/references/native-work.md#locate-the-workspace).
+Never repair or install here.
 
-For work needing approval, capture the
-[baseline](../dstack/references/planning-tools.md#check-what-changed-during-approval) alongside the evidence you use.
+For work needing approval, run `scripts/check-changes --save --workspace [--issue ID] [--memory TERM] FILE...` before
+the reads supporting your plan. Match the workspace and retain the `since` reference and selected inputs. Without
+temporary storage omit `--save` and keep inline JSON. Batch independent reads. If the selection expands, refresh the
+baseline and verify earlier findings.
 
-If existing behavior suffices, demonstrate it and stop unless follow-up was requested. Leave settings unchanged.
+Probe the user path, cause and compatibility. If solved, show how and stop unless asked for follow-up. Pause for
+confirmation on material changes to intent, scope or risk, including routine work becoming consequential. For existing
+or consequential work follow
+[planning tools](../dstack/references/planning-tools.md).
 
-## Step 4 — Build and review the plan
+## Step 4 — Review the plan
 
-Summarize the outcome and a short ordered checklist. Lead consequential proposals with the shared comparison. Include
-what happens without a change, success criteria, documentation impact and how to catch a realistic failure. Carry
-concrete compatibility examples into acceptance. For connected components identify where a request could be lost and the
-observable effect.
+Give a short checklist covering the gap, approach, observable success, compatibility examples, failure to catch and
+documentation. Lead consequential proposals with the shared comparison. For proposal only, respect the format and stop.
+Otherwise ask for approval, approval and implementation, or revisions. Wait. Reconfirm revisions.
 
-For a proposal only, respect the format and stop. Otherwise offer an external editable copy if requested. Ask for
-approval, approval and implementation, or revisions. Wait. Accept natural wording. Present revisions for approval.
+## Step 5 — Record approved work
 
-## Step 5 — Create durable Beads records
+After approval inspect `scripts/check-changes --since 'REFERENCE'` before any write. Empty changes confirm the selected
+evidence. Inspect differences even on exit 0. If unavailable, recheck manually and seek renewed approval on uncertainty.
+Discard after use. Stop on workspace mismatch. Seek renewed approval for material changes to scope, approach, acceptance
+or risk. For one new routine task use type `bug`, `feature`, `task` or `chore`. Set `$s` to the installed scripts
+directory and run
 
-Only after plan approval, recheck the baseline and resolve material differences before writing. Use
-[recording guidance](../dstack/references/planning-tools.md#create-durable-work-only-after-plan-approval) to record and
-verify the plan. Give the primary ID, summary and `bd show <id> --json`.
+```bash
+id=$(bd create "$title" --type "$type" --description "$outcome" --design "$steps" --acceptance "$checks" --silent) &&
+  echo "$id" && "$s/task-context" "$id" --compact
+```
 
-Plain approval ends here. Recommend `implement`. When delivery is explicitly authorized, continue directly through the
-sibling `implement` skill with that ID and current evidence. If missing, explain how to install both `dstack` and
-`implement` and resume.
+Verify ID, type, scope, design, acceptance and any notes or relationships against the plan. For incomplete or unexpected
+results use the full planning guidance. Give the ID and `bd show <id> --json`. Plain approval ends here. With explicit
+delivery authorization continue through sibling `implement` with this evidence. If missing, explain how to install
+`dstack` and `implement` together and resume.

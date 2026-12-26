@@ -79,9 +79,14 @@ Otherwise the agent uses a disposable copy when practical and reports any verifi
 ## Scripts and native tools
 
 The shared skill's [read-only helpers](../reference/skills.md#read-only-helpers) combine prerequisite checks, collect
-one task's context and compare selected evidence across an approval. The caller keeps the comparison input for that
-decision. The helpers store no project state. Beads owns readiness, claims, task updates and `bd worktree`. Git owns
-repository operations and target projects own their checks.
+one task's context and compare selected evidence across an approval. The caller retains a short reference to private
+temporary evidence or the inline comparison input for that decision. The helpers store no persistent project state.
+Beads owns readiness, claims, task updates and `bd worktree`. Git owns repository operations and target projects own
+their checks.
+
+Group independent planning reads after confirming intent. Preflight reuses the native status summary so an empty tracker
+needs no separate listing. During uninterrupted delivery the verified claim supplies ownership and scope evidence until
+there is reason to refresh it. Check stale state again before closing.
 
 For an authorized, verbose check, [check-output](../reference/skills.md#check-output) runs the supplied command once and
 saves its output. The project command determines success. An excerpt helps locate failures and cannot establish test
@@ -93,12 +98,14 @@ Load each task skill when its step is authorized. Read only the reference sectio
 at a symbol or caller and trace the relevant value into the consumer. Expand the search if the surrounding
 implementation could change the conclusion. Reuse the resulting locations and findings at handoff.
 
-For routine changes the shared method covers behavioral checks, documentation and review. Consult relevant sections of
-the detailed guides for uncertain coverage, substantial reader guidance or work involving multiple components. Reuse
-findings and checks while their inputs remain current. Keep lengthy output in logs for focused inspection. Independent
-reviewers get the agreed requirements, including decisions made in conversation, the change and the underlying evidence.
-The lead withholds the implementer's reasoning and verdict until the reviewer has formed an independent judgment. The
-lead retains scope and integration responsibility. Workers do not inherit the lead transcript or recursively create more
+For a single new routine task, the skill entry files cover planning, tracking, behavioral checks, documentation and
+review. Use compact task evidence while it is sufficient. A regression test and a before/after check can demonstrate the
+fix without introducing a deliberate fault. Consult the relevant guide for exceptions such as an existing plan,
+incomplete task evidence, substantial reader guidance or work involving multiple components. Reuse findings and checks
+while their inputs remain current. Keep lengthy output in logs for focused inspection. Independent reviewers get the
+agreed requirements, including decisions made in conversation, the change and the underlying evidence. The lead
+withholds the implementer's reasoning and verdict until the reviewer has formed an independent judgment. The lead
+retains scope and integration responsibility. Workers do not inherit the lead transcript or recursively create more
 workers.
 
 Continuation comes from live Beads and Git state plus concise evidence in the existing task, not from dStack-owned
