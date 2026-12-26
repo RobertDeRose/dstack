@@ -1,156 +1,121 @@
 # Getting Started
 
-## Prerequisites
+Give your coding agent a small task, approve the approach and check the result yourself. This example adds a diagnostic
+to a Python command without changing the output other scripts consume.
 
-Before installing dStack, make sure you have:
+## Prepare the example
 
-- Git
-- [uv](https://docs.astral.sh/uv/)
-- Beads 1.2.2 or newer
-- Pi, if you want to use the packaged workflow commands and skills
+Use a Unix-like shell with Git, Python 3, Node.js with `npx`, and an agent that supports Agent Skills. A skill is a set
+of instructions the agent can load by name. For tracked work, install [Beads](https://github.com/gastownhall/beads), a
+task tracker with a command-line tool called `bd`. Planning requires version 1.2.2 or newer.
 
-The dStack package requires Python 3.14. `uv` can manage that interpreter for the installed tool.
-
-## Install
-
-Install the CLI directly from GitHub:
+Start outside any existing repository. Create an empty directory for the example. If the name is taken, choose a
+different one before proceeding.
 
 ```bash
-uv tool install git+https://github.com/RobertDeRose/dstack
+mkdir hello-demo && cd hello-demo
 ```
 
-Then install the Pi workflow commands and their skills:
+Inside that empty directory, create a Git repository and the example. The script should print `hello`.
 
 ```bash
-dstack install
+git init
+printf 'print("hello")\n' > hello.py
+printf '# Hello\n\nRun `python3 hello.py` to print `hello`.\n' > README.md
+python3 hello.py
+bd --version
 ```
 
-By default, those resources are installed under `~/.pi/agent`. If Pi uses another directory, set `PI_CODING_AGENT_DIR`
-or pass `--agent-dir` to `dstack install`.
+## Install the skills
 
-## Initialize a repository
-
-From the Git repository you want to use with dStack, run:
+From the example directory, run the Agent Skills installer and select your agent.
 
 ```bash
-cd /path/to/repository
-dstack init
+npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
-Initialization creates the repository-local Beads workspace when needed and installs the dStack workflow policy under
-`.beads/`. Review the generated changes and commit them with the repository.
-
-Then verify that the committed formula matches the installed dStack version:
+For a user-level installation for one agent, replace `<name>` with its installer name and use this command instead.
 
 ```bash
-dstack check formula
+npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*' --yes
 ```
 
-You can run `dstack init` again safely. If an existing Beads workspace or policy needs attention, the command reports
-what must be fixed instead of replacing it silently.
+For a partial install, include the shared `dstack` skill explicitly. The example uses these three skills.
 
-## The workflow
+```bash
+npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan --skill implement
+```
 
-dStack is centered on feature work. A feature is planned, checked against the repository, approved, implemented as one
-or more tasks, and then reviewed and closed.
+Open the project in a fresh agent session. Name the skill in your request or use your agent's skill command. If a skill
+is unavailable, check the selected agent and installation scope, then reload its skills.
+
+## Plan the change
+
+Give the agent this request.
 
 ```text
-/plan-feature <request>
-        |
-        v
-/review-plan <feature>
-        |
-        v
-review and approve the proposed scope
-        |
-        v
-/implement <feature>
-        |
-        v
-/close-feature <feature>
+Use plan. Support needs to tell when hello.py runs without breaking scripts that read its output.
+Add --verbose to write "running hello.py" to stderr. Keep default output unchanged.
+Include a CLI regression test and README usage. Leave changes uncommitted.
 ```
 
-### Plan
+The normal output stream (`stdout`) feeds other scripts. The error stream (`stderr`) carries diagnostics separately.
 
-Start with a description of the change you want:
+For a new project, the agent offers local-only Beads setup. Say **Yes, initialize Beads locally here** for this example.
+Beads' `--stealth` option uses local Git exclusions to keep tracking files out of commits. Other clones need their own
+setup. If your team already shares Beads, locate that workspace instead. You can also run the local setup yourself
+before planning.
 
-```text
-/plan-feature <what you want to change>
+```bash
+bd init --stealth --non-interactive --init-if-missing --skip-agents --skip-hooks
+bd where --json
+bd status --json
 ```
 
-Planning asks any questions needed to clarify the request and returns the feature ID used by the remaining workflow
-commands.
+If the wrong workspace appears or Beads needs a migration, stop and check the project and `bd` version. Use a compatible
+version or follow Beads' migration guidance after deciding to upgrade. Retry `plan` when the workspace is readable.
 
-### Review and approval
+This request specifies a small change, its expected result and what must stay the same. The agent can investigate and
+present the plan in one turn. If a request leaves the goal open, asks for exploration or involves consequential changes,
+the agent waits for you to confirm the intent before research. You can also ask for that checkpoint.
 
-Review the plan against the current repository:
+Review how the plan proves success, preserves existing behavior and detects a likely failure. Here, support should see
+the diagnostic only on request and scripts should still receive just `hello`. A test of stdout alone would pass even if
+the program ignored the flag. The agent can run the original command before editing and repeat it afterward to verify
+that existing scripts still work. Look for tests of both streams in both modes and README examples.
 
-```text
-/review-plan <feature>
+Say **Approve and implement** to record the accepted plan in Beads and start work immediately. Say **Approve** to record
+it and stop. To continue later, use the task ID the agent returns, for example `Use implement for hello-demo-123`.
+Inspect the task with `bd show <id> --json`, substituting your ID.
+
+## Verify the result
+
+The agent runs the project's checks, reviews the change and explains what you can try. Run these commands in the example
+directory. The verbose invocation sends only the diagnostic stream to a temporary file.
+
+```bash
+python3 hello.py
+diagnostics=$(mktemp)
+python3 hello.py --verbose 2>"$diagnostics"
+cat "$diagnostics"
+rm "$diagnostics"
 ```
 
-Review turns the plan into bounded implementation tasks and presents the resulting scope, risks, and material decisions.
-Read that result and explicitly approve the proposed scope before implementation begins.
+Expect two lines of `hello` followed by `running hello.py`. The last line comes from the diagnostic file. This shows
+that scripts can keep reading the greeting. Whether the change saves support time takes feedback from actual use.
 
-### Implement
+Review the files with `git status --short`. Committing is a separate decision. After an interruption,
+[resume with the same task ID](../recovery.md).
 
-By default, `/implement` works on one task at a time:
+## Other starting points
 
-```text
-/implement <feature>
-```
+- **Start a project.** Ask `setup-project` to recommend a stack, for example for a Python CLI that filters an inventory
+  file. Review its choices before scaffolding.
+- **Review a plan.** Give `review-plan` a task or group ID for optional independent scrutiny.
+- **Check existing behavior.** Ask `audit-project` to assess README usage. It can assess without Beads and reuse its
+  evidence for an approved correction. See [audit guidance](../auditing.md).
+- **Work on a group.** `implement` normally takes one ready task. Explicitly request `--all` to work through the group
+  sequentially. A Git worktree is a separate checkout for isolating edits. Use
+  [native worktrees](../recovery.md#worktrees) when isolation helps.
 
-It resumes an in-progress task when one already belongs to the current agent; otherwise it claims the next ready task.
-To work on a specific task, pass that task ID instead:
-
-```text
-/implement <task>
-```
-
-When you want the workflow to continue sequentially through every ready implementation task, use `--all`:
-
-```text
-/implement <feature> --all
-```
-
-`--all` still processes tasks one at a time. It stops when no implementation task is ready and reports the remaining
-blockers or directs you to close the feature.
-
-### Close
-
-After the implementation tasks are complete, run:
-
-```text
-/close-feature <feature>
-```
-
-Close reviews the delivered repository against the approved plan. If it finds a clear implementation problem, the work
-returns to implementation. When the review is clean, close updates or confirms the feature documentation and completes
-the feature workflow.
-
-## Project Auditing
-
-### What it is
-
-`/audit-project` reviews the current repository as a whole instead of reviewing one feature. It compares the current
-code, tests, documentation, security and operational guidance, accepted decisions, and the repository's own validation
-results.
-
-### Why it exists
-
-Feature close answers whether one feature matches its approved plan. Project auditing answers a different question:
-whether the current project is internally consistent and whether documented expectations still match what is actually
-implemented.
-
-### When to use it
-
-Use `/audit-project` when you want a repository-wide health and drift review that is not tied to a specific feature. If
-there is nothing actionable, it reports the evidence and stops. If remediation is needed, it creates a normal feature
-plan and returns that feature for the usual review, approval, implementation, and close workflow.
-
-## Where to go next
-
-- If work stopped partway through a workflow command, see [Interrupted Skill Recovery](../recovery.md).
-- To understand how Beads, Git, skills, and the CLI divide responsibilities, see
-  [Architecture](../architecture/index.md).
-- For exact command syntax and options, see the [CLI reference](../reference/cli.md).
+See [Skills and dependencies](../reference/skills.md) for the complete skill layout.

@@ -1,89 +1,34 @@
-# dStack agent contract
+# Developing dStack
 
-## Authorities
+Build a portable engineering method, not a second workflow engine. Apply KISS, YAGNI, separation of concerns, and DRY.
+Beads owns tracked work and decisions. Git owns repository state. Project tools own validation. The host owns agent
+execution.
 
-When the dStack workflow is active, Beads owns plans, decisions, tasks, dependencies, gates, claims, readiness, and
-completion. Git owns repository content, branches, worktrees, and history. Repository documentation describes current
-behavior.
+The distributable product is the standard Agent Skills tree under `skills/`. `skills/dstack/SKILL.md` owns the shared
+method and references; `setup-project`, `plan`, `implement`, `review-plan`, and `audit-project` own only their specific
+transformation. Do not duplicate shared policy into every skill or add instructions for each observed model failure.
 
-dStack is stateless with respect to workflow. Do not add a task database, phase detector, readiness calculation, branch
-registry, worktree registry, commit map, or coordination protocol.
+Use native Beads and Git behavior instead of wrapping it. In particular, use `bd` for Beads state and `bd worktree`
+for worktree management. Do not inspect `.beads` storage as a substitute for the public CLI, add a dStack state
+database, reimplement readiness, or recreate the removed Python installer/CLI.
 
-## Workflow scope
+A skill-local `scripts/` directory is appropriate only when a repeatable operation has one useful mechanical
+implementation that native tools do not already provide. Scripts remain thin helpers owned by the skill that needs
+them; they do not become another orchestration layer.
 
-The dStack workflow is opt-in. Do not infer activation from `.beads`, installed skills, or the availability of `bd`.
-Only use Beads and the dStack feature workflow when the user explicitly invokes `/plan-feature`, `/review-plan`,
-`/implement`, `/close-feature`, or `/audit-project`, or explicitly asks to use dStack. An explicitly requested dStack
-command may perform
-its documented deterministic mechanics, but it does not activate workflow tracking or create issues.
+Historical feature documents under `docs/src/features/` describe earlier dStack implementations. Keep current guidance
+in the README, architecture, getting-started, and development documentation consistent with the live `skills/` tree.
 
-For all other requests:
+Use [behavioral testing](skills/dstack/references/testing.md) when evaluating executable behavior. Agent instruction
+quality is evaluated by running representative skills, not by tests that grep or parse skill prose.
 
-- do not run `bd`, including `bd prime` and `bd ready`;
-- do not create, update, claim, or close Beads issues; and
-- do not require Beads initialization or the dStack formula.
-
-## dStack workflow
-
-When explicitly activated, use the `dstack-feature` molecule:
-
-```text
-plan -> review -> human approval -> implementation children -> close
-```
-
-Query Beads for the next task. Never calculate readiness or override a Beads blocker.
-
-Planning records the request, questions, answers, decisions, rationale, acceptance criteria, and documentation impact in
-Beads. Ask the user about material product, architecture, operational, security, or compatibility decisions before
-closing the plan.
-
-Review compares the plan with current code, tests, documentation, and decisions. It creates bounded implementation
-tasks and
-real dependencies, then presents the reviewed scope for explicit approval.
-
-Implementation claims one ready implementation task. Code, tests, configuration, and current documentation for that
-outcome
-belong together. Close reviews approved intent before claiming the close step, returns defects to implementation, and
-writes feature documentation only after review passes. Project audit creates a normal remediation plan and returns
-it for review.
-
-## Deterministic mechanics
-
-dStack commands may:
-
-- initialize and verify project workflow policy;
-- enforce feature branch and worktree policy;
-- validate plan and task structure;
-- create Conventional Commits with Beads evidence;
-- inspect reachable Git evidence;
-- validate feature documentation; and
-- collect bounded close and project-audit facts.
-
-Skills perform semantic judgment and Beads mutations. The CLI does not choose workflow steps or close Beads
-work.
-
-## Memory
-
-`/review-plan` and `/audit-project` may search and recall focused Beads memories. `/close-feature` may propose a
-reusable
-memory write, correction, or retirement, but must receive explicit user approval before mutation. Current repository
-documentation and accepted decisions outrank stale memory. Memory is never live workflow state.
-
-## Documentation
-
-Documentation is current product information for users, developers, and future agents. Record current behavior,
-interfaces, invariants, tests, and durable rationale in the canonical book. Do not mirror live task status, claims,
-readiness, branches, worktrees, commits, or next actions in Markdown.
-
-## Validation
-
-Use the repository checks while working:
+Run repository checks with:
 
 ```bash
-uv run pytest
-uv run pytest tests/acceptance
 hk check -a
 ```
 
-Keep generated Beads runtime data out of implementation changes. Preserve deterministic JSON output, focused functions,
-Beads operations, and real-Beads acceptance coverage for workflow behavior.
+It runs the linters, the skill layout check, and a documentation build.
+
+Manual/model workflow scenarios live under `evals/`. Do not claim an unrun evaluation passed. Avoid refreshing
+unrelated tool pins during a scoped change.

@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Read one Beads task, or filter an existing JSON write result without writing."""
+
+import argparse
+import json
+import sys
+
+sys.dont_write_bytecode = True
+from _native import bd, fail, git, issue, root, workspace
+
+
+SCOPE = ("title", "issue_type", "description", "design", "acceptance_criteria")
+CONTEXT = (
+    "id", "status", "assignee", "owner", *SCOPE, "notes", "comments", "comment_count",
+    "comments_omitted", "parent", "dependencies", "dependents", "dependency_count", "dependent_count",
+    "blockers", "defer_until", "close_reason",
+)
+
+
+def select(task, fields):
+    return {key: task[key] for key in fields if key in task}
+
+
+def write_result(task_id, operation):
+    try:
+        rows = json.load(sys.stdin)
+    except ValueError:
+        fail("Invalid Beads write result")
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        fail("Expected one Beads write result")
+    task = rows[0]
+    claim = operation == "claim"
+    status = "in_progress" if claim else "closed"
+    if task.get("id") != task_id or task.get("status") != status:
+        fail("Unexpected Beads ID or status", requested=task_id, expected=status)
+    required = ("assignee",) if claim else ("close_reason",)
+    for field in required:
+        if not isinstance(task.get(field), str) or not task[field].strip():
+            fail("Incomplete Beads write result", missing=field)
+    if claim:
+        # Older tasks can omit plan fields. Expose omissions for comparison.
+        return select({**dict.fromkeys(SCOPE), **task}, CONTEXT)
+    return select(task, ("id", "status", "close_reason"))
+
+
+def context(task_id, compact):
+    repo = root()
+    path = workspace(repo)
+    task = issue(task_id)
+    ready = bd("ready", "--limit", "0")
+    if not isinstance(ready, list) or any(
+        not isinstance(row, dict) or not row.get("id") for row in ready
+    ):
+        fail("Unexpected bd ready result")
+    return {
+        "root": str(repo),
+        "workspace": path,
+        "git": git("status", "--short", "--branch"),
+        "issue": select(task, CONTEXT) if compact else task,
+        "in_ready": any(row["id"] == task_id for row in ready),
+    }
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("id")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--compact", action="store_true", help="omit routine tracking metadata")
+mode.add_argument("--result", choices=("claim", "close"), help="filter bd JSON from stdin only")
+args = parser.parse_args()
+if not args.id or args.id.startswith("-"):
+    parser.error("supply a full task ID")
+if args.result:
+    report = write_result(args.id, args.result)
+else:
+    report = context(args.id, args.compact)
+print(json.dumps(report, separators=(",", ":")))

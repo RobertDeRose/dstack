@@ -1,42 +1,18 @@
-# Metadata and labels
+# Beads records
 
-A feature root carries:
+New dStack work uses ordinary Beads records. No dStack labels, feature slugs, metadata keys, step types, or note grammar
+are required. A small change is usually one task; an epic and children are useful when outcomes need decomposition.
+Native dependency relationships represent real ordering and blockers, not a mandatory five-stage process.
 
-```text
-workflow:feature
-feature:<slug>
-dstack.base_branch=<branch>
-```
+Use descriptions for scope/context, design notes when an approach needs recording, acceptance criteria for observable
+outcomes, and comments/notes for decisions, findings, verification boundaries, and a concise resume point. A long task
+title does not have to become a commit subject. Commit messages follow repository conventions and the actual reviewed
+diff.
 
-Formula steps use:
+Beads memories can preserve relevant reusable lessons with the user's approval. Memory is not live task state or an
+instruction to override newer evidence and accepted decisions. Link durable rationale rather than copying whole
+histories.
 
-```text
-dstack:step:plan
-dstack:step:review
-dstack:step:approval
-dstack:step:implementation
-dstack:step:audit
-```
-
-The public lifecycle calls the last step the **close step**. `dstack:step:audit` is its stable internal label for
-compatibility with existing feature molecules.
-
-Implementation tasks use:
-
-```text
-dstack:work:implementation
-```
-
-Task notes record delivered repository work as ordered `Implementation:` fragments. Each fragment is one concise line of
-no more than 96 characters. dStack preserves technical punctuation, adds the commit bullet marker, and does not wrap the
-text. Planned task description/design text is not commit evidence.
-
-Commit type and scope are derived from the feature/task contract rather than separate labels. Legacy labels may remain
-on features created by an older workflow version, but new tasks do not require them.
-
-Beads decision issues use the `decision` type, label `decision:<slug>`, and an exact `relates-to` dependency on the
-feature root. The formula's human approval gate has await ID `approve-<slug>-plan`. Material ambiguity may create a
-separate human gate that directly blocks the close step.
-
-Workflow status, readiness, claims, worktree paths, commit IDs, validation results, and next actions remain in Beads and
-Git rather than being copied into dStack metadata.
+Older `workflow:feature`, `feature:*`, `dstack:step:*`, `dstack:work:implementation`, and `dstack.base_branch` values
+can remain in historical records. They do not activate tracking or cause automatic migration. See
+[Compatibility](compatibility.md).

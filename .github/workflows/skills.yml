@@ -1,0 +1,46 @@
+name: Skills
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/skills.yml"
+      - "evals/test_helpers.py"
+      - "skills/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DISABLE_TELEMETRY: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Discover skills through the public installer
+        run: npx --yes skills@1.7.0 add . --list
+      - name: Exercise helpers in disposable projects
+        run: python3 -I evals/test_helpers.py -v
+      - name: Install all skills for every supported agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          cd "$temp"
+          npx --yes skills@1.7.0 add "$GITHUB_WORKSPACE" --skill '*' --agent '*' --copy --yes
+          for skill in dstack setup-project plan implement review-plan audit-project; do
+            test -f ".agents/skills/$skill/SKILL.md"
+          done
+          test -f .agents/skills/dstack/references/testing.md
+          for helper in preflight task-context check-changes check-output; do
+            ".agents/skills/dstack/scripts/$helper" --help
+          done
+          test -f .agents/skills/setup-project/references/recipes/python-cli.md

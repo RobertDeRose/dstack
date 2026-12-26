@@ -1,16 +1,10 @@
-__pycache__/
-.pytest_cache/
-*.py[cod]
-.venv/
 /docs/book/
 
 # Beads / Dolt runtime files
 .dolt/
 *.db
 .beads-credential-key
+.beads.gate.lock
 .beads/config.yaml
 .beads/metadata.json
 .beads/proxieddb/
-dist/
-build/
-*.egg-info/

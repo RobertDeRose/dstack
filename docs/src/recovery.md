@@ -1,100 +1,53 @@
 # Interrupted Skill Recovery
 
-If a workflow command stops partway through its work, resume the feature that already exists instead of starting a
-replacement. The sections below cover the common recovery paths.
+Recovery uses the systems that already own state: Beads for tracked work and Git for repository state. dStack keeps no
+separate execution ledger or recovery database.
 
-## Interrupted implementation
+After an interruption, invoke the `implement` skill again with the same task or group ID.
 
-Run the implementation workflow again with the same feature or task:
+The agent compares the problem, accepted outcome, decisions and verification evidence in Beads with current edits,
+commits and behavior. It reuses valid results and continues unfinished work under the same identity. If a decision has
+changed enough to invalidate the plan, settle that difference before proceeding.
 
-```text
-/implement <feature>
+For example, if a session stopped after demonstrating a failing regression test, the new session should keep the test,
+check that it still exposes the intended problem and finish the fix. A previously passing test needs another run when
+the behavior it covers has changed.
+
+## If work is blocked
+
+| Symptom | Next action |
+| --- | --- |
+| Task missing | Check the repository and `bd where --json`. Locate the original workspace before trying the ID again. |
+| Workspace found but unreadable | Run `bd status --json` and check `bd --version`. Use the compatible version or decide separately about migration. |
+| Task blocked or claimed | Inspect `bd show <id> --json`. Wait for the dependency or coordinate with the owner before retrying. |
+| Check unavailable or failing | Keep the edits. Address the reported prerequisite or failure and rerun the affected check. |
+
+Once the obstacle is resolved, use `implement` with the same ID. If planning stopped before creating a task, retry
+`plan` with the original request.
+
+## Worktrees
+
+Inspect native Beads worktrees with:
+
+```bash
+bd worktree list
+bd worktree info
 ```
 
-or:
+Create a separate worktree only when isolation is useful:
 
-```text
-/implement <task>
+```bash
+bd worktree create <name>
 ```
 
-The implementation skill resumes an in-progress task already owned by the current agent before claiming another ready
-task.
+Consult `bd worktree --help` for version-specific options. Preserve interrupted Git operations and unrelated edits; a
+new worktree is not a recovery mechanism for silently abandoning existing state.
 
-If you need to inspect the repository state directly, locate the feature worktree with:
+## Beads state
 
-```text
-dstack worktree --bead <feature>
-```
+Read task state through public `bd` commands. Do not grep or edit `.beads` storage to infer current ownership,
+dependencies, or decisions. Do not reinitialize an unhealthy database as a repair strategy or implicitly upgrade it
+while recovering unrelated work.
 
-A normal result gives you the worktree to continue using. If the result reports `recovery_required`, enter that worktree
-and inspect `git status` before making more changes.
-
-For workflow state, these Beads commands are useful when diagnosing a stopped session:
-
-```text
-bd mol current <feature> --json
-bd show <task> --include-comments --json
-```
-
-Do not take a task that is already claimed by another agent.
-
-## Commit/rebase recovery
-
-A clean retry of:
-
-```text
-dstack commit --bead <task>
-```
-
-is safe. If the canonical task commit already matches the task notes and there are no new repository changes, dStack
-returns it unchanged.
-
-When a commit correction stops during a rebase, use the normal Git recovery commands from the feature worktree:
-
-```text
-git status
-git rebase --continue
-```
-
-or, when you intentionally want to abandon the rebase:
-
-```text
-git rebase --abort
-```
-
-Finish or abort the rebase before running another mutating dStack command. If an aborted correction leaves a retained
-correction commit, inspect it before deciding whether to reuse or remove it.
-
-## Interrupted close
-
-Run close again with the same feature:
-
-```text
-/close-feature <feature>
-```
-
-Close repeats its review from current repository and Beads state. It resumes a close step already owned by the current
-agent, rechecks implementation work, and continues documentation publication only after the feature is ready to close.
-
-If close reports a Git recovery condition, resolve that Git operation first using the commit/rebase procedure above,
-then run `/close-feature <feature>` again.
-
-Closing or merging a feature does not imply permission to push or perform other delivery actions. Those still require
-the authorization expected by the target repository.
-
-## Interrupted installation
-
-Run agent-resource installation with:
-
-```text
-dstack install
-```
-
-Installation restores the previous managed resources automatically when an update fails and rollback succeeds. After a
-complete rollback, fix the reported cause and run `dstack install` again.
-
-If rollback cannot restore every previous resource, the error reports a directory containing recovery copies. Keep that
-directory, restore or deliberately retire the affected resources, and only then retry installation. A successful
-installation removes its temporary recovery copies.
-
-For exact CLI behavior and exit codes, see the [CLI reference](reference/cli.md).
+If a required check or external dependency is unavailable, record that limit rather than treating it as a pass. A useful
+no-change recovery needs no empty commit.

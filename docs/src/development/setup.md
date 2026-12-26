@@ -1,33 +1,25 @@
 # Development setup
 
-Clone the repository and enter the checkout:
+The repository uses mise for maintainer tooling. There is no Python environment or package installation step.
 
 ```bash
 git clone https://github.com/RobertDeRose/dstack.git
 cd dstack
-```
-
-Install the development tools declared by `mise.toml` and synchronize the Python development environment:
-
-```bash
 mise install
-uv sync --dev --locked
-```
-
-The repository currently targets Python 3.14. mise installs the configured Python version together with Beads, hk,
-mdBook, Ruff, ty, rumdl, and the other command-line tools used by the project.
-
-List the repository tasks with:
-
-```bash
-mise tasks ls
-```
-
-If hk is not already enabled globally on your machine, install this repository's Git hooks with:
-
-```bash
 hk install
 ```
 
-See [Repository tooling](tooling.md) for how the repository uses these tools, then run the checks in
-[Testing and validation](validation.md) before opening a pull request.
+Run every repository check with:
+
+```bash
+hk check -a
+```
+
+See [Testing and validation](validation.md) for what it covers.
+
+The repository pins Beads for maintainers who use dStack's own Beads workflow, but contributors do not need the
+maintainer's task database to edit skills or documentation.
+
+To exercise the skills without replacing an active global installation, use the Agent Skills CLI's project scope or an
+isolated agent configuration. Evaluate the actual installed skill through the consuming agent rather than testing a
+copied prose fragment.
