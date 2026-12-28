@@ -15,6 +15,8 @@ Check for duplicated decisions, unrelated responsibilities that now have to chan
 current use. Explain the concrete maintenance cost. Leave unrelated cleanup alone. A correct result may need no
 correction.
 
+What state reaches this code in real use, and would the test still catch the bug with that state?
+
 For substantial or high-risk changes, seek a fresh independent review when the host permits. Use a
 [prepared assignment](assignments.md) to challenge the key assumptions and look for a concrete counterexample alongside
 the ordinary correctness review. If isolation is unavailable, do a separate critical pass locally and disclose that

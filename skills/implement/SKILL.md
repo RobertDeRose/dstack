@@ -43,9 +43,11 @@ inputs. Run agreed checks. Update affected docs and follow the examples as a rea
 diff including new files. What could you remove while preserving the agreed behavior? Fix findings and verify
 corrections.
 
-For consequential state changes or checks, turn the planned counterexample into a regression through the consumer. Vary
-one input at a time with other requirements satisfied. Verify the intended result and the absence of forbidden effects.
-If the evidence cannot distinguish the outcomes, revisit the design or report the gap.
+For consequential state changes or checks, turn the planned counterexample into a regression through the consumer.
+Before closing, run it with one representative input from the real caller, including the state it carries. If you use a
+fixture, check it against the caller's output. Vary one input at a time with other requirements satisfied. Verify the
+intended result and the absence of forbidden effects. If the evidence cannot distinguish the outcomes, revisit the
+design or report the gap.
 
 For consequential changes with tests that depend on shared resources or timing, repeat the affected suite under normal
 concurrency. Investigate inconsistent results before claiming success.
