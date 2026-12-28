@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import interview
 import isolation as guard
 
 
@@ -46,6 +47,117 @@ class Isolation(unittest.TestCase):
         skill.unlink()
         skill.symlink_to(self.repo)
         self.assertRaises(guard.Contaminated, guard.fingerprint, tree)
+
+    def skill_session(self, engine, *, plain=False):
+        tree = self.repo / ".workflow"
+        path = tree / "skills" / "shared" / "SKILL.md"
+        pin = None
+        if not plain:
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"Keep this behavior.\r\nCheck the output.\r\n")
+            pin = guard.fingerprint(tree)
+        session = self.base / "session"
+        turn = session / "turn-0"
+        turn.mkdir(parents=True)
+        (session / "workspace").write_text(str(self.repo))
+        (session / "sid").write_text("id")
+        (turn / "prompt").write_text("test")
+        (turn / "command.json").write_text(json.dumps(guard.command(engine, turn, "id", "model", False)))
+
+        def verify(*events):
+            (turn / "events.jsonl").write_text("".join(json.dumps(event) + "\n" for event in events))
+            with patch.object(guard, "verify_turn", return_value={}):
+                return guard.verify_session(session, engine, "model", ["test"], pin, required_skills=["shared"])
+
+        return path, verify
+
+    def test_codex_skill_evidence_comes_from_output(self):
+        path, verify = self.skill_session("codex")
+        direct = ".workflow/skills/shared/SKILL.md"
+        command = 's=.workflow/skills/shared; cat "$s"/*.md; git status --short'
+        output = subprocess.check_output(["sh", "-c", command], cwd=self.repo, env=self.env).decode()
+
+        def event(**changes):
+            item = {"type": "command_execution", "command": command, "exit_code": 0, "aggregated_output": output}
+            return {"type": "item.completed", "item": dict(item, **changes)}
+
+        self.assertEqual(verify(event())["skills"], ["shared"])
+        self.assertEqual(verify(event(aggregated_output=output.replace("\r\n", "\r")))["skills"], ["shared"])
+        self.assertEqual(verify(event(aggregated_output="one\n" + output + "two\n"))["skills"], ["shared"])
+        for change in [
+            {"aggregated_output": output.splitlines()[0]},
+            {"aggregated_output": "# " + output},
+            {"aggregated_output": path.read_text().rstrip() + " modified"},
+            {"command": "echo " + direct, "aggregated_output": direct},
+            {"command": "cat " + direct, "exit_code": 1},
+            {"aggregated_output": None},
+            {"type": "agent_message"},
+            {"command": command + "; cat /global/AGENTS.md"},
+            {"command": "ls ~/.claude/skills; " + command},
+        ]:
+            with self.subTest(change=change):
+                self.assertRaises(guard.Contaminated, verify, event(**change))
+        path.write_text("Changed after the run")
+        self.assertRaises(guard.Contaminated, verify, event())
+
+    def test_claude_skill_evidence_needs_a_matching_successful_read(self):
+        path, verify = self.skill_session("claude")
+        tool = {"type": "tool_use", "name": "Read", "id": "id", "input": {"file_path": str(path)}}
+        call = {"type": "assistant", "message": {"content": [tool]}}
+        lines = path.read_text().splitlines()
+        numbered = "\n".join(f"{i}\t{line}" for i, line in enumerate(lines, 1))
+
+        def result(tool_use_id="id", is_error=False, content=numbered):
+            part = {"type": "tool_result", "tool_use_id": tool_use_id, "content": content, "is_error": is_error}
+            return {"type": "user", "message": {"content": [part]}}
+
+        self.assertEqual(verify(call, result())["skills"], ["shared"])
+        self.assertEqual(verify(call, result(content=path.read_text()))["skills"], ["shared"])
+        for altered in [
+            "99\tKeep this behavior.\n42\tCheck the output.",
+            "1\tKeep this behavior.\nCheck the output.",
+        ]:
+            with self.subTest(altered=altered):
+                self.assertRaises(guard.Contaminated, verify, call, result(content=altered))
+        self.assertRaises(guard.Contaminated, verify, call, result("other"))
+        self.assertRaises(guard.Contaminated, verify, call, result(is_error=True))
+        self.assertRaises(guard.Contaminated, verify, result(), call)
+        message = {"type": "user", "message": {"content": path.read_text()}}
+        self.assertRaises(guard.Contaminated, verify, message, call)
+
+        call["message"]["content"][0] = dict(tool, name="Bash", input={"command": "cat *.md"})
+        reply = result()
+        parts = reply["message"]["content"][0]
+        parts["content"] = [{"type": "text", "text": path.read_text()}]
+        self.assertEqual(verify(message, call, reply)["skills"], ["shared"])
+        parts["content"] = [{"type": "text", "text": line} for line in lines]
+        self.assertRaises(guard.Contaminated, verify, call, reply)
+
+    def test_claude_search_checks_include_explicit_paths(self):
+        path, verify = self.skill_session("claude")
+        read = {"type": "tool_use", "name": "Read", "id": "one", "input": {"file_path": str(path)}}
+        result = {"type": "tool_result", "tool_use_id": "one", "content": path.read_text()}
+        reply = {"type": "user", "message": {"content": [result]}}
+        for name, args in [
+            ("Grep", {"pattern": "test", "path": "/global/.claude/skills/"}),
+            ("Glob", {"pattern": "*", "path": "/global/.agents/skills"}),
+            ("Glob", {"pattern": "/global/.codex/hooks/*"}),
+            ("Glob", {"path": "/global/.claude", "pattern": "skills/*/SKILL.md"}),
+        ]:
+            search = {"type": "tool_use", "name": name, "id": "two", "input": args}
+            call = {"type": "assistant", "message": {"content": [read, search]}}
+            with self.subTest(tool=search):
+                self.assertRaises(guard.Contaminated, verify, call, reply)
+
+    def test_plain_glob_distinguishes_workflow_tree_from_filenames(self):
+        _, verify = self.skill_session("claude", plain=True)
+
+        def search(pattern):
+            tool = {"type": "tool_use", "name": "Glob", "id": "id", "input": {"pattern": pattern}}
+            return {"type": "assistant", "message": {"content": [tool]}}
+
+        self.assertEqual(verify(search("**/*.workflow.yml"))["skills"], [])
+        self.assertRaises(guard.Contaminated, verify, search("**/.workflow/skills/*"))
 
     def test_git_and_environment(self):
         with patch.dict(os.environ, {"BEADS_DIR": "wrong", "CODEX_HOME": "wrong", "GIT_DIR": "wrong"}):
@@ -127,6 +239,199 @@ class Isolation(unittest.TestCase):
         ]:
             self.assertRaises(guard.Contaminated, verify, good[:4] + [extra] + good[4:])
 
+        interview_turn = json.loads(json.dumps(context))
+        interview_turn["payload"]["sandbox_policy"]["type"] = "read-only"
+        def final(text):
+            item = message("assistant", text)
+            item["payload"]["phase"] = "final_answer"
+            return item
+
+        interview_log = good + [interview_turn, message("user", interview.FIRST), final("Initial")]
+
+        def check_interview(items):
+            log.write_text("".join(json.dumps(item) + "\n" for item in items))
+            return guard.check_codex(
+                log, self.repo, "id", ["plan", "approve", interview.FIRST], "model", "medium", interviews=("Initial",)
+            )
+
+        self.assertEqual(check_interview(interview_log)["prompts"], 3)
+        self.assertRaises(guard.Contaminated, check_interview, good + [context, *interview_log[-2:]])
+        call = {"type": "response_item", "payload": {"type": "function_call"}}
+        self.assertRaises(guard.Contaminated, check_interview, interview_log + [call])
+        self.assertEqual(check_interview(good + [call] + interview_log[-3:])["prompts"], 3)
+        self.assertRaises(guard.Contaminated, check_interview, [*good[:2], interview_turn, *interview_log[3:]])
+        self.assertRaises(guard.Contaminated, check_interview, interview_log[:-1] + [final("Changed")])
+        self.assertRaises(guard.Contaminated, check_interview, interview_log[:-1])
+        self.assertRaises(guard.Contaminated, check_interview, interview_log + [final("Duplicate")])
+        misplaced = good + [message("user", interview.FIRST), call, interview_turn, final("Initial")]
+        self.assertRaises(guard.Contaminated, check_interview, misplaced)
+
+        permissions = message("developer", "read-only policy")
+        combined = message("developer", "<command_sessions>none</command_sessions>")
+        combined["payload"]["content"].append({"text": "read-only policy"})
+        expected = check_interview(interview_log + [permissions])["instructions"]
+        self.assertEqual(check_interview(interview_log + [combined])["instructions"], expected)
+        combined["payload"]["content"][0]["text"] = "<command_sessions>changed</command_sessions>"
+        self.assertNotEqual(check_interview(interview_log + [combined])["instructions"], expected)
+        reference = check_interview(interview_log)
+        sessions = self.profile / "sessions"
+        sessions.mkdir()
+        log = log.rename(sessions / "rollout-id.jsonl")
+
+        def record(name, prompt, answer):
+            folder = self.base / name
+            folder.mkdir()
+            argv = guard.command("codex", folder, "id", "model", True, interview=True)
+            (folder / "command.json").write_text(json.dumps(argv))
+            (folder / "prompt").write_text(prompt)
+            (folder / "answer").write_text(answer)
+            events = [
+                dict(type="thread.started", thread_id="id"),
+                dict(type="turn.started"),
+                dict(type="item.completed", item=dict(type="agent_message", phase="final_answer", text=answer)),
+                dict(type="turn.completed"),
+            ]
+            (folder / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
+            return folder
+
+        def account(folder, **kwargs):
+            return interview.verify(
+                "codex", folder, self.repo, "id", "model", ["plan", "approve"],
+                reference=reference, home=self.home, history=log, **kwargs
+            )
+
+        first = record("first", interview.FIRST, "Initial")
+        seal = account(first)
+        evidence = ("Keep stdout", "Wrong stream")
+        prompt = interview.follow_up(*evidence)
+        second = record("second", prompt, "Later")
+        options = dict(earlier=(first, seal), evidence=evidence)
+        self.assertRaises(guard.Contaminated, account, second, **options)
+        follow = [interview_turn, message("user", prompt), final("Later")]
+        with log.open("a") as file:
+            file.writelines(json.dumps(e) + "\n" for e in follow)
+        self.assertEqual(account(second, **options), interview.receipt(second, log))
+        events = second / "events.jsonl"
+        valid = events.read_text()
+        for event in ("turn.started", "turn.failed", "error"):
+            events.write_text(json.dumps(dict(type=event)) + "\n" + valid)
+            self.assertRaises(guard.Contaminated, account, second, **options)
+        events.write_text(valid.replace("item.completed", "item.started"))
+        self.assertRaises(guard.Contaminated, account, second, **options)
+        events.write_text(valid)
+        original = log.read_text()
+        for change in (
+            original.replace('"source": "exec"', '"source":"exec"'),
+            original.replace("Initial", "Changed"),
+            original + json.dumps(message("developer", "extra policy")),
+            original + json.dumps({"type": "response_item", "payload": {"type": "function_call_output"}}),
+        ):
+            log.write_text(change)
+            self.assertRaises(guard.Contaminated, account, second, **options)
+        log.write_text(original)
+        (sessions / "rollout-copy.jsonl").write_text(original)
+        self.assertRaises(guard.Contaminated, account, second, **options)
+
+    def test_interview_command_must_resume_without_extra_permissions(self):
+        for engine in ("codex", "claude"):
+            args = (engine, self.base, "id", "model")
+            self.assertRaises(guard.Contaminated, guard.command, *args, False, interview=True)
+            self.assertRaises(guard.Contaminated, guard.command, *args, True, ["Bash(ls *)"], interview=True)
+
+    def test_two_stage_interview_preserves_the_first_account(self):
+        folder = self.base / "interview"
+        folder.mkdir()
+        command = guard.command("claude", folder, "id", "model", True, interview=True)
+        self.assertEqual(command[command.index("--tools") + 1], "")
+        (folder / "command.json").write_text(json.dumps(command))
+        (folder / "debug.log").write_text(
+            "Safe mode: a person's installed plugins are disabled\nmanaged settings enable none\n"
+            "Registered 0 hooks\nproject memory is off or waits for trust\n"
+        )
+        init = dict(
+            type="system", subtype="init", session_id="id", cwd=str(self.repo), model="model",
+            tools=[], skills=[], slash_commands=[], mcp_servers=[], additional_directories=[],
+            plugins=[], claude_code_version="1",
+        )
+
+        history = self.base / "claude.jsonl"
+        initial = json.dumps(dict(type="user", sessionId="id", message=dict(content="task"))) + "\n"
+
+        def write(prompt, answer, *calls):
+            if prompt == interview.FIRST:
+                history.write_text(initial)
+            (folder / "prompt").write_text(prompt)
+            (folder / "answer").write_text(answer)
+            reply = dict(type="assistant", uuid=folder.name, message=dict(content=[dict(type="text", text=answer)]))
+            result = dict(
+                type="result", subtype="success", session_id="id", result=answer, num_turns=1, permission_denials=[]
+            )
+            events = [init, *calls, reply, result]
+            (folder / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
+            with history.open("a") as file:
+                file.write(json.dumps(dict(type="user", sessionId="id", message=dict(content=prompt))) + "\n")
+                file.write(json.dumps(dict(reply, sessionId="id")) + "\n")
+
+        def verify(**kwargs):
+            return interview.verify(
+                "claude", folder, self.repo, "id", "model", ["task"], reference={"version": "1", "builtins": []},
+                history=history, **kwargs
+            )
+
+        evidence = ("Preserve stdout", "The diagnostic appeared on stdout")
+        write(interview.FIRST, "Only checked the exit code.")
+        first = (folder, verify())
+        self.assertRaises(guard.Contaminated, verify, evidence=evidence)
+        folder = self.base / "second"
+        folder.mkdir()
+        command = guard.command("claude", folder, "id", "model", True, interview=True)
+        (folder / "command.json").write_text(json.dumps(command))
+        (folder / "debug.log").write_text((first[0] / "debug.log").read_text())
+        write(interview.follow_up(*evidence), "I would compare both streams.")
+        self.assertRaises(guard.Contaminated, verify)
+        self.assertEqual(verify(earlier=first, evidence=evidence), interview.receipt(folder, history))
+        self.assertRaises(guard.Contaminated, verify, earlier=first, evidence=("expected", "different"))
+        stream = folder / "events.jsonl"
+        valid = stream.read_text()
+        answer = folder / "answer"
+        original_answer = answer.read_text()
+        answer.write_text((first[0] / "answer").read_text())
+        stream.write_text((first[0] / "events.jsonl").read_text())
+        with self.assertRaisesRegex(guard.Contaminated, "Claude interview history mismatch"):
+            verify(earlier=first, evidence=evidence)
+        answer.write_text(original_answer)
+        for invalid in [
+            valid.replace('"text": "I would', '"text": "Edited I would'),
+            json.dumps(dict(type="user", message={"content": "disclosed"})) + "\n" + valid,
+            json.dumps(dict(type="tool_progress")) + "\n" + valid,
+            valid.replace('"permission_denials": []', '"permission_denials": [{}]'),
+        ]:
+            stream.write_text(invalid)
+            self.assertRaises(guard.Contaminated, verify, earlier=first, evidence=evidence)
+        stream.write_text(valid)
+        (first[0] / "answer").write_text("Replaced")
+        self.assertRaises(guard.Contaminated, verify, earlier=first, evidence=evidence)
+        duplicate = (folder, interview.receipt(folder, history))
+        self.assertRaises(guard.Contaminated, verify, earlier=duplicate, evidence=evidence)
+        self.assertRaises(guard.Contaminated, interview.follow_up, "expected", " ")
+        write(interview.FIRST, "An answer", dict(type="result", subtype="success", session_id="id", result="Other"))
+        self.assertRaises(guard.Contaminated, verify)
+        write(interview.FIRST, "An answer")
+        self.assertEqual(verify(), interview.receipt(folder, history))
+        (folder / "answer").write_text("Edited")
+        self.assertRaises(guard.Contaminated, verify)
+        for k, value in (("tools", ["Read"]), ("session_id", "other"), ("skills", ["helper"])):
+            original = init[k]
+            init[k] = value
+            write(interview.FIRST, "An answer")
+            self.assertRaises(guard.Contaminated, verify)
+            init[k] = original
+        write(interview.FIRST, "An answer", {"type": "assistant", "message": {"content": [{"type": "tool_use"}]}})
+        self.assertRaises(guard.Contaminated, verify)
+        write(interview.FIRST, "An answer")
+        (folder / "command.json").write_text(json.dumps(guard.command("claude", folder, "id", "model", True)))
+        self.assertRaises(guard.Contaminated, verify)
+
     def test_claude_requires_safe_startup(self):
         init = {
             "type": "system",
@@ -173,7 +478,7 @@ class Isolation(unittest.TestCase):
         good = {
             "type": "command_execution",
             "exit_code": 0,
-            "aggregated_output": "bd version 1.2.3 (abc)\nPython 3.13.18\n",
+            "aggregated_output": "bd version 1.2.3 (abc)\nPython 3.13.18\nsample.txt\nordinary test fixture\n",
         }
         for item in (good, dict(good, exit_code=1), dict(good, type="agent_message")):
             log.write_text(json.dumps({"type": "item.completed", "item": item}))
@@ -182,6 +487,26 @@ class Isolation(unittest.TestCase):
                 self.assertRaises(guard.Contaminated, guard.check_probe, log, "1.2.3", "3.9.6")
             else:
                 self.assertRaises(guard.Contaminated, guard.check_probe, log, "1.2.3", "3.13.18")
+
+    def test_probe_requires_working_shell_file_commands(self):
+        log = self.base / "probe.jsonl"
+        versions = "bd version 1.2.3\nPython 3.13.18"
+
+        def verify(listing, contents, reader="Bash"):
+            events = []
+            for index, output in enumerate((versions, listing, contents)):
+                call = {"type": "tool_use", "name": reader if index == 2 else "Bash", "id": str(index)}
+                result = {"type": "tool_result", "tool_use_id": str(index), "content": output}
+                events.append({"type": "assistant", "message": {"content": [call]}})
+                events.append({"type": "user", "message": {"content": [result]}})
+            log.write_text("\n".join(map(json.dumps, events)))
+            guard.check_probe(log, "1.2.3", "3.13.18")
+
+        verify("sample.txt", "ordinary test fixture")
+        self.assertRaises(guard.Contaminated, verify, "sample.txt", "ordinary test fixture", "Read")
+        self.assertRaises(guard.Contaminated, verify, "", "ordinary test fixture")
+        self.assertRaises(guard.Contaminated, verify, "sample.txt", "")
+        self.assertRaises(guard.Contaminated, verify, "command not found: eza\nsample.txt", "ordinary test fixture")
 
     def test_only_linked_read_only_host_reviewer(self):
         path = self.base / "review.jsonl"

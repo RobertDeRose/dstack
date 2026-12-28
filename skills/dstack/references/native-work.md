@@ -32,8 +32,19 @@ back to a different mode. Initialization grants no permission to create issues.
 Use `--compact` for routine context. For disputed evidence or richer metadata omit it. Reuse fresh
 [task-context](../scripts/task-context) output from planning or run it once with the full ID. It includes the workspace,
 Git status, selected issue, comments and membership in the complete native ready set. Without the helper, verify the
-workspace, inspect Git status and use `bd show "$id" --json` plus `bd comments "$id" --json` for relevant history.
-Filter broad results inside the tool call so only selected records enter the conversation.
+workspace, inspect Git status and use `bd show "$id" --include-comments --json`. Filter broad results inside the tool
+call so only selected records enter the conversation.
+
+## Revision guards
+
+Read one issue at a time. Preserve the exact signed decimal `revision` from the reviewed issue. A claim is already
+atomic and cannot take `--if-revision`. Its receipt may omit the revision. For an edit or close, a mismatch (exit 13)
+leaves the issue unchanged. Review the updated issue, discussion and dependencies. Never substitute a newer revision
+without reviewing the change.
+
+Check installed help if a feature is missing. For older versions without inline comments use `bd comments "$id" --json`.
+If revision guards are unsupported, recheck the issue immediately before the write and disclose that the check is not
+atomic. Stop if freshness is uncertain. A missing revision on a capable version requires a fresh read.
 
 ## Verify each write once
 
@@ -56,8 +67,7 @@ Stop for a blocker or another actor's claim. Preserve the configured actor and r
 Otherwise claim only the selected authorized ready task atomically. Verify `in_progress` and that the assignee is the
 current actor. Compare the returned scope, design and acceptance with the approved task before editing. Fetch missing
 fields and resolve material differences or claim conflicts before proceeding. Reuse the verified claim during continuous
-work. A second task lookup is needed only when evidence is incomplete, inconsistent or potentially stale, including
-after interruptions, possible competing updates or an expired lease.
+work. Refresh it on interruption, possible competing updates or lease expiry, and check the current agreement at close.
 
 ```bash
 set -o pipefail
@@ -72,16 +82,13 @@ as code tasks. Older dStack feature molecules retain their existing records and 
 
 ## Record progress and completion
 
-For unfinished work append the handoff and verify it was recorded.
+For unfinished work append evidence and the next action with `bd note "$id" "$handoff" --json`. Verify the returned ID
+and notes. Older versions without `note` support `bd update "$id" --append-notes "$handoff" --json`.
+
+For verified completion put the result and checks in the close reason once. Use the revision from the final review.
+Verify `closed` and the recorded evidence.
 
 ```bash
 set -o pipefail
-bd update "$id" --append-notes "$handoff" --json | jq -ce '.[] | {id,status,notes}'
-```
-
-For verified completion put the result and checks in the close reason once. Verify `closed` and the recorded evidence.
-
-```bash
-set -o pipefail
-bd close "$id" --reason "$result_and_evidence" --json | jq -ce '.[] | {id,status,close_reason}'
+bd close "$id" --if-revision="$revision" --reason "$result_and_evidence" --json | jq -ce '.[] | {id,status,close_reason}'
 ```

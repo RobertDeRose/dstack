@@ -55,7 +55,7 @@ Give the agent this request.
 
 ```text
 Use plan. Support needs to tell when hello.py runs without breaking scripts that read its output.
-Add --verbose to write "running hello.py" to stderr. Keep default output unchanged.
+Plan a --verbose option that writes "running hello.py" to stderr. Keep default output unchanged.
 Include a CLI regression test and README usage. Leave changes uncommitted.
 ```
 
@@ -87,6 +87,10 @@ that existing scripts still work. Look for tests of both streams in both modes a
 Say **Approve and implement** to record the accepted plan in Beads and start work immediately. Say **Approve** to record
 it and stop. To continue later, use the task ID the agent returns, for example `Use implement for hello-demo-123`.
 Inspect the task with `bd show <id> --json`, substituting your ID.
+
+For one routine change you can ask to **plan and implement** in the initial request. The agent still checks the existing
+behavior, records the plan and verifies the result. It pauses for a material change or a requested checkpoint. If you
+also ask to review the plan before recording, expect the plan first. Approving it continues the requested delivery.
 
 ## Verify the result
 

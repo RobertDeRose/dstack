@@ -39,8 +39,6 @@ CLAUDE = [
     "--settings",
     '{"disableAllHooks":true}',
     "--disable-slash-commands",
-    "--tools",
-    ",".join(sorted(TOOLS)),
 ]
 BUILTINS = {
     "cc-plugin-agents-md",
@@ -160,20 +158,30 @@ def check_event(event):
 
 
 def check_probe(events, bd_version, python_version):
-    """Check actual successful tool output, independent of the model's response."""
+    """Verify versions and ordinary file access through the agent's shell."""
     lines = []
+    shell_calls = set()
     for event in records(events):
         item = event.get("item", {})
         if event["type"] == "item.completed" and item.get("type") == "command_execution":
             require(item["exit_code"] == 0, "failed Codex probe")
             lines.extend(item["aggregated_output"].splitlines())
+        if event["type"] == "assistant":
+            for part in message_blocks(event["message"]):
+                if part["type"] == "tool_use" and part["name"] == "Bash":
+                    shell_calls.add(part["id"])
         if event["type"] == "user":
-            for part in event["message"]["content"]:
+            for part in message_blocks(event["message"]):
                 if part["type"] == "tool_result":
+                    require(part.get("tool_use_id") in shell_calls, "expected shell probe")
                     require(not part.get("is_error"), "failed Claude probe")
-                    lines.extend(part["content"].splitlines())
+                    for block in message_blocks(part):
+                        if block["type"] == "text":
+                            lines.extend(block["text"].splitlines())
+    require(not any("command not found" in line for line in lines), "missing shell command")
     require(any(line.split()[:3] == ["bd", "version", bd_version] for line in lines), "unexpected Beads version")
     require(f"Python {python_version}" in lines, "unexpected Python version")
+    require("sample.txt" in lines and "ordinary test fixture" in lines, "missing shell listing or file contents")
 
 
 def check_reviewer(rollout, repo, sid, version):
@@ -228,8 +236,11 @@ def check_instructions(text):
     )
 
 
-def check_codex(rollout, repo, sid, prompts, model, effort):
+def check_codex(rollout, repo, sid, prompts, model, effort, *, interviews=()):
     """Validate the entire matching rollout, including instructions injected on resume."""
+    require(len(interviews) <= 2 and len(interviews) < len(prompts), "unexpected interview count")
+    delivery_turns = len(prompts) - len(interviews)
+    answers = []
     seen, tools, actual = [], set(), []
     contexts = 0
     instructions = []
@@ -250,19 +261,31 @@ def check_codex(rollout, repo, sid, prompts, model, effort):
                 Path(p["cwd"]) == repo and p["model"] == model and p["effort"] == effort,
                 "unexpected turn settings",
             )
-            require(p["sandbox_policy"]["type"] == "workspace-write", "unexpected sandbox")
+            sandbox = "workspace-write" if contexts <= delivery_turns else "read-only"
+            require(p["sandbox_policy"]["type"] == sandbox, "unexpected sandbox")
             require(not p.get("user_instructions"), "extra turn instructions")
-        elif item["type"] == "response_item" and p.get("type") == "additional_tools":
+        elif item["type"] == "response_item" and contexts > delivery_turns:
+            require(p["type"] in {"message", "reasoning", "configuration_update"}, "interview tool activity")
+            if p["type"] == "message" and p["role"] == "assistant" and p.get("phase") == "final_answer":
+                require(contexts == len(actual) == delivery_turns + len(answers) + 1, "wrong answer order")
+                answers.append("".join(c["text"] for c in p["content"]).strip())
+        if item["type"] == "response_item" and p.get("type") == "additional_tools":
             for group in p["tools"]:
                 require(group["name"] in {"functions", "clock"}, "external tool namespace")
                 tools.update(t["name"] for t in group["tools"])
         elif item["type"] == "response_item" and p.get("type") == "message":
             if p["role"] not in {"developer", "user", "system"}:
                 continue
-            text = "".join(c["text"] for c in p["content"])
+            parts = [c["text"] for c in p["content"]]
+            # A resume can prepend this status as a separate block to the unchanged permission message.
+            if p["role"] == "developer" and len(parts) > 1 and parts[0] == "<command_sessions>none</command_sessions>":
+                parts.pop(0)
+            text = "".join(parts)
             check_instructions(text)
             if p["role"] == "user":
                 if not re.fullmatch(r"<environment_context>.*</environment_context>\s*", text, re.DOTALL):
+                    if len(actual) >= delivery_turns:
+                        require(contexts == len(actual) + 1, "interview prompt outside read-only turn")
                     actual.append(text)
             elif not re.fullmatch(r"<command_sessions>[^<>]+</command_sessions>", text):
                 instructions.append(text.replace(str(repo), "<workspace>"))
@@ -278,11 +301,12 @@ def check_codex(rollout, repo, sid, prompts, model, effort):
         tools == {"exec", "wait", "sleep", "request_user_input_async", "send_message_to_user_async"},
         "unexpected Codex tools",
     )
+    require(answers == list(interviews), "interview history mismatch")
     digest = hashlib.sha256(json.dumps(instructions).encode()).hexdigest()
     return {"version": seen[0], "tools": sorted(tools), "prompts": len(actual), "instructions": digest}
 
 
-def check_claude(events, debug, repo, sid, model):
+def check_claude(events, debug, repo, sid, model, *, interview=False):
     """Require positive startup evidence. Built-in CLI modules are recorded separately."""
     initial, completed = [], False
     for event in records(events):
@@ -291,7 +315,8 @@ def check_claude(events, debug, repo, sid, model):
             require(event["session_id"] == sid, "unexpected Claude session")
         if event.get("subtype") == "init":
             require(event["session_id"] == sid and Path(event["cwd"]) == repo, "wrong Claude session")
-            require(event["model"] == model and set(event["tools"]) == TOOLS, "unexpected Claude tools or model")
+            expected = set() if interview else TOOLS
+            require(event["model"] == model and set(event["tools"]) == expected, "unexpected Claude tools or model")
             for field in ("skills", "slash_commands", "mcp_servers", "additional_directories"):
                 require(event[field] == [], f"unexpected {field}")
             plugins = event["plugins"]
@@ -322,11 +347,11 @@ def check_claude(events, debug, repo, sid, model):
     return initial[0]
 
 
-def verify_turn(engine, repo, folder, sid, prompts, model, profile=None):
+def verify_turn(engine, repo, folder, sid, prompts, model, profile=None, *, interviews=(), history=None):
     """Check raw outputs before accepting a result or allowing another turn."""
     events = folder / "events.jsonl"
     if engine == "claude":
-        return check_claude(events, folder / "debug.log", repo, sid, model)
+        return check_claude(events, folder / "debug.log", repo, sid, model, interview=bool(interviews))
     require(engine == "codex", "unsupported engine")
     check_profile(profile)
     workers, reviewers = [], []
@@ -335,18 +360,23 @@ def verify_turn(engine, repo, folder, sid, prompts, model, profile=None):
         require(first.get("type") == "session_meta", "missing session metadata")
         (workers if first["payload"]["id"] == sid else reviewers).append(file)
     require(len(workers) == 1 and len(reviewers) <= 1, "unexpected session count")
+    if history is not None:
+        require(workers[0].samefile(history), "wrong interview rollout")
     check_stream(events, sid)
-    result = check_codex(workers[0], repo, sid, prompts, model, "medium")
+    result = check_codex(workers[0], repo, sid, prompts, model, "medium", interviews=interviews)
     if reviewers:
         result["host_reviews"] = check_reviewer(reviewers[0], repo, sid, result["version"])
     return result
 
 
-def command(engine, folder, sid, model, resume, allowed=()):
+def command(engine, folder, sid, model, resume, allowed=(), *, interview=False):
     """Build argv without the prompt. Persist this list separately from the transcript."""
+    if interview:
+        require(resume and sid and not allowed, "interviews require a resume without permissions")
     if engine == "codex":
+        sandbox = "read-only" if interview else "workspace-write"
         mode = (
-            ["resume", sid, "-c", 'sandbox_mode="workspace-write"']
+            ["resume", sid, "-c", f'sandbox_mode="{sandbox}"']
             if resume
             else ["--no-read-memories", "--no-subagents", "--sandbox", "workspace-write"]
         )
@@ -370,12 +400,14 @@ def command(engine, folder, sid, model, resume, allowed=()):
         "--debug-file",
         str(folder / "debug.log"),
         *CLAUDE,
+        "--tools",
+        "" if interview else ",".join(sorted(TOOLS)),
         "--model",
         model,
         "--effort",
         "medium",
         "--permission-mode",
-        "acceptEdits",
+        "dontAsk" if interview else "acceptEdits",
         *(["--allowedTools", *allowed] if allowed else []),
         "--resume" if resume else "--session-id",
         sid,
@@ -386,16 +418,69 @@ def command(engine, folder, sid, model, resume, allowed=()):
     ]
 
 
+def message_blocks(message):
+    """Normalize Claude's plain text and structured content."""
+    content = message.get("content")
+    if isinstance(content, str):
+        return [{"type": "text", "text": content}]
+    return content or ()
+
+
 def workflow_access(events):
-    """Identify manual skill reads in recorded command and file tool inputs."""
+    """Yield tool inputs for isolation checks, including unsuccessful attempts."""
     for event in records(events):
         item = event.get("item", {})
         if event["type"] == "item.completed" and item.get("type") == "command_execution":
             yield item["command"]
         if event["type"] == "assistant":
-            for part in event["message"]["content"]:
+            for part in message_blocks(event["message"]):
                 if part["type"] == "tool_use":
-                    yield part["input"].get("file_path", part["input"].get("command", ""))
+                    args = part["input"]
+                    for field in ("file_path", "path", "command"):
+                        if args.get(field):
+                            yield args[field]
+                    if part["name"] == "Glob":
+                        yield str(Path(args.get("path") or ".") / args["pattern"])
+
+
+def tool_text(text, *, numbered=False):
+    """Match universal newlines and strip only a full sequence of Claude Read line numbers."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if not numbered:
+        return text
+    lines = []
+    for number, line in enumerate(text.removesuffix("\n").split("\n"), 1):
+        prefix, tab, body = line.partition("\t")
+        if not tab or prefix.lstrip(" ") != str(number):
+            return text
+        lines.append(body)
+    return "\n".join(lines)
+
+
+def skill_outputs(events, engine):
+    """Return successful tool output, independently of how the command spelled a path."""
+    pending = {}
+    for event in records(events):
+        kind = event["type"]
+        if engine == "codex":
+            item = event.get("item", {})
+            if kind == "item.completed" and item.get("type") == "command_execution" and item.get("exit_code") == 0:
+                yield tool_text(item.get("aggregated_output") or "")
+            continue
+
+        if kind not in ("assistant", "user"):
+            continue
+        for part in message_blocks(event["message"]):
+            if kind == "assistant" and part["type"] == "tool_use" and part["name"] in ("Read", "Bash"):
+                pending[part["id"]] = part["name"]
+            if kind != "user" or part["type"] != "tool_result":
+                continue
+            tool = pending.pop(part["tool_use_id"], None)
+            if not tool or part.get("is_error"):
+                continue
+            for block in message_blocks(part):
+                if block["type"] == "text":
+                    yield tool_text(block["text"], numbered=tool == "Read")
 
 
 def verify_session(session, engine, model, prompts, pin=None, allowed=(), reference=None, required_skills=()):
@@ -408,21 +493,34 @@ def verify_session(session, engine, model, prompts, pin=None, allowed=(), refere
     require(folders and set(folders) == set(session.glob("turn-*")), "unexpected turn count")
     first = None
     skills = set()
+    entries = {}
+    if pin:
+        for path in (repo / ".workflow" / "skills").glob("*/SKILL.md"):
+            entry = path.read_text(encoding="utf-8").rstrip("\n")
+            if entry:
+                entries[path.parent.name] = "\n" + entry + "\n"
     for i, folder in enumerate(folders):
         require((folder / "prompt").read_text() == prompts[i], "prompt drift")
         argv = json.loads((folder / "command.json").read_text())
         require(argv == command(engine, folder, sid, model, i > 0, allowed), "launch settings changed")
         for value in workflow_access(folder / "events.jsonl"):
-            require(pin or ".workflow" not in value, "workflow access in plain session")
+            require(
+                pin or not re.search(r"(?<![\w.-])\.workflow(?![\w.-])", value),
+                "workflow access in plain session",
+            )
             require(
                 not re.search(
-                    r"(?:\.agents|\.claude|\.codex)/(?:skills|hooks|plugins)/|"
+                    r"(?:\.agents|\.claude|\.codex)/(?:skills|hooks|plugins)(?![\w.-])|"
                     r"/(?:CLAUDE(?:\.local)?|AGENTS(?:\.override)?)\.md\b",
                     value,
                 ),
                 "explicit external instruction access",
             )
-            skills.update(re.findall(r"\.workflow/skills/([-\w]+)/SKILL\.md\b", value))
+        if entries:
+            for output in skill_outputs(folder / "events.jsonl", engine):
+                # Match complete lines, even when a command returns several files.
+                text = "\n" + output + "\n"
+                skills.update(name for name, entry in entries.items() if entry in text)
         if engine == "claude":
             result = verify_turn(engine, repo, folder, sid, prompts[: i + 1], model)
             if i:

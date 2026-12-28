@@ -1,6 +1,6 @@
 # Planning tools
 
-For existing work read `bd show ID --json` and `bd comments ID --json`. Keep the original ID and history.
+For existing work read `bd show ID --include-comments --json`. Keep the original ID, history and reviewed revision.
 
 ## Check what changed during approval
 
@@ -22,14 +22,15 @@ workspace and sources before writing. Never recapture a baseline after approval 
 If temporary storage is unavailable, omit `--save` and pass the returned JSON literally or via `--since -` on stdin.
 Discard temporary evidence after the decision. Only durable Beads records support later continuation.
 
-## Create durable work only after plan approval
+## Record authorized work
 
-Reuse the issue that owns the outcome. Preserve IDs, history, earlier decisions and completed work. Create one issue
-with an ordered checklist for a bounded change. Split only for independent outcomes, verification or real dependencies.
+Record an approved plan or an explicitly requested routine change. Reuse the issue that owns the outcome. Preserve IDs,
+history, earlier decisions and completed work. Create one issue with an ordered checklist for a bounded change. Split
+only for independent outcomes, verification or real dependencies.
 
 - `description` records the user, problem, accepted scope, outcome and behavior to preserve.
 - `design` gives the approach, affected areas, sequence and any consequential alternative and deciding tradeoff.
-- `acceptance` states observable success, the failure to detect, required checks and documentation.
+- `acceptance` records the behavior examples, the failure to detect, required checks and documentation.
 - `notes` or comments hold decisions, evidence locations, open questions, later observations and handoff context.
 
 Choose `bug`, `feature`, `task` or `chore` for bounded work. Reserve `epic` for independently useful children. For a
@@ -41,9 +42,11 @@ id=$(bd create "$title" --type "$type" --description "$problem" --design "$plan"
 ```
 
 For recording alone or without the helper use `bd create` with `--json` in place of `--silent` and read the result
-directly. For revisions use `bd update "$id"` with only approved field changes and `--json`. Preserve earlier notes with
-`--append-notes`. Use `--body-file` and `--design-file` for long text. Consult installed help for version-specific
-options.
+directly. Before revising a plan, check the current issue, dependencies and discussion with
+`bd show "$id" --include-comments --json` even if there was no pause. Reconcile changes first. Use
+`bd update "$id" --if-revision="$revision" --json` with the reviewed revision and only approved field changes. Leave
+unrelated decisions and notes intact. Use `--body-file` and `--design-file` for long text. Revisit material changes with
+the user before writing.
 
 Verify the returned ID, type, outcome, design, acceptance, notes and applicable relationships against the plan. Reuse
 fresh readback for delivery. If evidence is missing or uncertain, inspect the selected issue before proceeding. Never

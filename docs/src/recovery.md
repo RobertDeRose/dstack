@@ -19,6 +19,7 @@ the behavior it covers has changed.
 | --- | --- |
 | Task missing | Check the repository and `bd where --json`. Locate the original workspace before trying the ID again. |
 | Workspace found but unreadable | Run `bd status --json` and check `bd --version`. Use the compatible version or decide separately about migration. |
+| Revision conflict | Reread the task with comments and check dependencies. Reconcile the change and recheck affected evidence before using the new revision. Never remove the guard to force a write. |
 | Task blocked or claimed | Inspect `bd show <id> --json`. Wait for the dependency or coordinate with the owner before retrying. |
 | Check unavailable or failing | Keep the edits. Address the reported prerequisite or failure and rerun the affected check. |
 

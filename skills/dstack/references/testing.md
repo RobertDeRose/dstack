@@ -28,6 +28,15 @@ regression test. For a format change, use a sample written by the old version. A
 both reject older data. For an interface addition, try existing inputs that could now resolve differently. Check the
 affected output, exit status or state alongside the new behavior.
 
+For the state counterexample, establish a working case with the real producer and change one fact in place. Recreating
+the fixture or changing every identifier can hide a stale result. When a value is shared, change just one consumer's
+inputs and check both consumers. For read-only operations, trace the observation to the receiving component. Even an
+empty request can trigger work. Check for prohibited effects there and report what you could not observe.
+
+Isolate resources per test. A local cleanup call can return before others observe its effect. Wait for the relevant
+condition with a timeout. Avoid fixed delays and retries that hide failures. Compare structured values when order is
+incidental.
+
 ## Exercise the consumer
 
 When a request crosses components, include a regression test through the production code that connects them. Start where

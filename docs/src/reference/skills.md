@@ -6,7 +6,7 @@ The repository exposes six sibling Agent Skills under `skills/`.
 | --- | --- |
 | `dstack` | Shared engineering method and progressive-disclosure references. |
 | `setup-project` | Recommend and scaffold a small maintainable project setup after approval. |
-| `plan` | Confirm intent and record an approved plan. Continue to delivery when explicitly authorized. |
+| `plan` | Turn a request into verifiable behavior examples. Record authorized work and carry delivery permission forward. |
 | `implement` | Deliver or resume selected work, verify the user's outcome and show how to try it. |
 | `review-plan` | Review an existing plan and recommend the smallest useful revision. |
 | `audit-project` | Assess documentation/behavior and recommend bounded corrections. |
@@ -50,7 +50,7 @@ unavailable, the agent can perform the equivalent checks with Git and Beads.
 | Command | Result |
 | --- | --- |
 | `preflight [--plan]` | Git root, Beads version and readable workspace. Planning also returns Git status and the native issue count (null if unknown). Only `missing_workspace` indicates absent tracking. |
-| `task-context ID [--compact]` | Git status, task with comments, workspace and membership in the complete native ready set. Compact mode keeps scope, ownership and relationships while trimming metadata. |
+| `task-context ID [--compact]` | Git status, task with comments, workspace and membership in the complete native ready set. Compact mode keeps scope, ownership, relationships and the issue revision when present. |
 | `task-context ID --result claim` or `--result close` | Filter a single native JSON write result from standard input. Performs no Git or Beads operations. |
 | `check-changes [--save] [--workspace] [--issue ID] [--memory TERM] FILE...` | JSON fingerprints of Git state and selected evidence. Include the Beads workspace even for files alone with `--workspace`. |
 
@@ -77,6 +77,11 @@ After a native claim or close, use `--result` only with a shell that has `pipefa
 ID and expected status. Compare the claim's assignee and plan fields with the current actor and approved work. For a
 close, verify the returned reason. Inspect the full native JSON for complex work or missing fields. If either command
 fails, check `bd show ID --json` before deciding what to do. The write may already have succeeded.
+
+A claim may omit the revision. Before closing, read `bd show ID --include-comments --json` and review the current scope,
+owner, blockers and discussion. Preserve the exact signed revision for `--if-revision` on plan updates and closure. If
+the write conflicts, [reconcile the change](../recovery.md#if-work-is-blocked) first. Older Beads versions without that
+flag require an immediate recheck and leave a race between reading and writing.
 
 ## check-output
 

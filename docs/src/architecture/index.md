@@ -45,16 +45,29 @@ The dependency metadata documents the relationship for skill installers. Each ta
 
 ## From intent to delivery
 
-For bounded, low-risk work the initial request can confirm intent by specifying scope, expected behavior and
-constraints. Ambiguous, exploratory or consequential work needs a separate confirmation before research. The user can
-also request that pause. If investigation reveals a material risk or scope change, the agent confirms the new
-understanding before continuing. A proposal-only request ends with the proposal. Local Beads setup needs separate
-permission. Approval is required for recording and can also authorize delivery.
+The agent loads the shared method before deciding which approvals apply. For routine work the initial request can
+confirm intent by specifying scope, expected behavior and constraints. Decisions about shared or persistent state and
+interactions between components are consequential, even when the change is easy to revert. Ambiguous, exploratory or
+consequential work needs a separate confirmation before research. The user can also request that pause. If investigation
+reveals a material risk or scope change, the agent confirms the new understanding before continuing. A proposal-only
+request ends with the proposal. Local Beads setup needs separate permission. An explicit request to implement a clear,
+reversible, low-risk change authorizes recording and delivery within that scope. A requested review pauses at the named
+stage. Approving a routine plan then resumes delivery if already authorized. Without delivery authorization, approval
+ends with the task ID.
 
 For immediate delivery, `implement` reuses the verified task, Git state and native readiness from `plan` while current.
 The same ownership, readiness and scope rules apply on resume with fresh evidence. Successful Beads mutation results can
 verify the affected fields directly. Before editing, compare the claimed task's scope, design and acceptance with the
 approved task. Refresh missing fields and resolve material changes before continuing.
+
+Behavior-driven development connects the steps. The agent records examples of the starting situation, user action and
+observable outcome in the task's acceptance criteria. It carries these examples through tests, instructions and review,
+including behavior to preserve and unwanted effects to rule out.
+
+Engineering discipline guides the choice of design. Keep the simplest design that covers the examples (KISS), give each
+rule a single source of truth (DRY), leave out speculative extensions (YAGNI) and separate responsibilities that change
+independently. For example, a command and an editor can reuse the same configuration validator while presenting errors
+in different ways.
 
 Planning starts by checking what the user can already do. If an existing option solves the whole problem, the agent
 shows how to use it and creates no task unless the user wants tracked follow-up. For consequential architecture choices
@@ -86,7 +99,9 @@ their checks.
 
 Group independent planning reads after confirming intent. Preflight reuses the native status summary so an empty tracker
 needs no separate listing. During uninterrupted delivery the verified claim supplies ownership and scope evidence until
-there is reason to refresh it. Check stale state again before closing.
+there is reason to refresh it. Before closing, review the current task, blockers and comments. Use the reviewed issue
+revision for edits to the plan and for closure. Beads can reject a stale write, but comments and dependency changes need
+separate checks. Append a handoff with `bd note` when leaving unfinished work for someone else.
 
 For an authorized, verbose check, [check-output](../reference/skills.md#check-output) runs the supplied command once and
 saves its output. The project command determines success. An excerpt helps locate failures and cannot establish test

@@ -9,10 +9,11 @@ new files. For a plan, evaluate the approach and evidence still needed without d
 
 ## Examine requirements and design together
 
-Could every check pass while the original user still has the problem? Trace the expected outcome through the actual
-interface, including likely failures and compatibility. Check whether responsibilities belong in the right component,
-what each dependency or abstraction costs to maintain and whether existing mechanisms could remove duplication or
-complexity within scope. Leave unrelated cleanup alone. A correct result may need no correction.
+Could every check pass while the original user still has the problem? Trace an agreed example through the actual
+interface, including likely failures and compatibility. If that rule changed tomorrow, where would it need updating?
+Check for duplicated decisions, unrelated responsibilities that now have to change together and abstractions with no
+current use. Explain the concrete maintenance cost. Leave unrelated cleanup alone. A correct result may need no
+correction.
 
 For substantial or high-risk changes, seek a fresh independent review when the host permits. Use a
 [prepared assignment](assignments.md) to challenge the key assumptions and look for a concrete counterexample alongside

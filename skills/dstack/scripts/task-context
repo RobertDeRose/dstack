@@ -11,7 +11,7 @@ from _native import bd, fail, git, issue, root, workspace
 
 SCOPE = ("title", "issue_type", "description", "design", "acceptance_criteria")
 CONTEXT = (
-    "id", "status", "assignee", "owner", *SCOPE, "notes", "comments", "comment_count",
+    "id", "revision", "status", "assignee", "owner", *SCOPE, "notes", "comments", "comment_count",
     "comments_omitted", "parent", "dependencies", "dependents", "dependency_count", "dependent_count",
     "blockers", "defer_until", "close_reason",
 )

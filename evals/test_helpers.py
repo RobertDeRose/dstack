@@ -135,7 +135,7 @@ class Helpers(unittest.TestCase):
         self.command("git", "config", "user.name", "Evaluator")
         self.command("git", "config", "user.email", "eval@example.invalid")
 
-    def command(self, *args, stdin=None, fails=False):
+    def command(self, *args, stdin=None, fails=False, status=None):
         proc = subprocess.run(
             args,
             cwd=self.repo,
@@ -146,8 +146,11 @@ class Helpers(unittest.TestCase):
             capture_output=True,
             timeout=30,
         )
-        self.assertEqual(proc.returncode != 0, fails, (args, proc.stdout, proc.stderr))
-        return proc.stderr if fails else proc.stdout.strip()
+        if status is not None:
+            self.assertEqual(proc.returncode, status, (args, proc.stdout, proc.stderr))
+        else:
+            self.assertEqual(proc.returncode != 0, fails, (args, proc.stdout, proc.stderr))
+        return proc.stderr if proc.returncode else proc.stdout.strip()
 
     def helper(self, name, *args, **kwargs):
         return json.loads(self.command(sys.executable, SCRIPTS / name, *args, **kwargs))
@@ -284,6 +287,50 @@ esac
         self.assertIsNone(sparse["design"])
         project(json.dumps([row]), "close")
         project(json.dumps([{**row, "status": "closed"}]), "close")
+
+    @unittest.skipUnless(shutil.which("bd"), "requires Beads")
+    def test_compact_revision_guards_edits_and_completion(self):
+        if "--if-revision" not in self.command("bd", "close", "--help"):
+            self.skipTest("installed Beads predates revision guards")
+        self.command(
+            "bd", "init", "--stealth", "--non-interactive", "--init-if-missing",
+            "--skip-agents", "--skip-hooks",
+        )
+        task = self.command("bd", "create", "Keep stdout stable", "--silent")
+
+        def current():
+            return self.helper("task-context", task, "--compact")["issue"]
+
+        revision = current()["revision"]
+        self.command("bd", "update", task, "--acceptance", "Separate stderr")
+        self.command(
+            "bd", "update", task, f"--if-revision={revision}",
+            "--acceptance", "Stale decision", status=13,
+        )
+        reviewed = current()
+        self.assertEqual(reviewed["acceptance_criteria"], "Separate stderr")
+        self.command(
+            "bd", "update", task, f"--if-revision={reviewed['revision']}",
+            "--design", "Check both streams",
+        )
+        self.command("bd", "update", task, "--claim")
+        self.command("bd", "note", task, "Stdout verified")
+        revision = current()["revision"]
+        self.command("bd", "note", task, "Check stderr next")
+        self.command(
+            "bd", "close", task, f"--if-revision={revision}", "--reason", "Stale", status=13,
+        )
+        reviewed = current()
+        self.assertEqual(reviewed["status"], "in_progress")
+        self.assertEqual(reviewed["design"], "Check both streams")
+        self.assertIn("Stdout verified", reviewed["notes"])
+        self.assertIn("Check stderr next", reviewed["notes"])
+        result = self.command(
+            "bd", "close", task, f"--if-revision={reviewed['revision']}",
+            "--reason", "Both streams verified", "--json",
+        )
+        closed = self.helper("task-context", task, "--result", "close", stdin=result)
+        self.assertEqual(closed["close_reason"], "Both streams verified")
 
     @unittest.skipUnless(shutil.which("bd"), "requires Beads")
     def test_real_tracking_and_decisions(self):

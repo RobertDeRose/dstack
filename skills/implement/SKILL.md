@@ -12,6 +12,11 @@ Use or reuse [dstack](../dstack/SKILL.md). If missing, stop and give
 
 ## Select and claim
 
+For a new request without a selected task, start with [plan](../plan/SKILL.md) and carry forward explicit delivery
+authorization. If `plan` is unavailable, explain how to add it with
+`npx skills@latest add RobertDeRose/dstack --skill plan` and resume the request. If an expected task is missing, locate
+it before continuing.
+
 Select one task. For groups follow [native work](../dstack/references/native-work.md) before selection. Never claim a
 coordination record. With `--all` process executable descendants in sequence.
 
@@ -27,14 +32,23 @@ bd update "$id" --claim --json | "$s/task-context" "$id" --result claim
 ```
 
 Verify ID, in-progress status, current actor and unchanged scope, design and acceptance before editing. Resolve
-conflicts first. Reuse this claim and the selected task through close in uninterrupted work. For complex tasks or
-missing fields consult [native work](../dstack/references/native-work.md) and fetch missing evidence.
+conflicts first. Reuse the verified claim during delivery. For complex tasks or missing fields consult
+[native work](../dstack/references/native-work.md) and fetch missing evidence.
 
 ## Deliver and verify
 
-Stay in the entry files for routine work. Make the smallest change with regression tests and docs. Exercise the real
-interface, replay preserved inputs and run agreed checks. Review the complete intended diff including new files. Fix
-findings and verify corrections.
+Stay in the entry files for routine work. Exercise the agreed examples through the real interface. For a bug, reproduce
+the failure first when feasible. Turn the examples into regression tests, make the smallest change and replay preserved
+inputs. Run agreed checks. Update affected docs and follow the examples as a reader would. Review the complete intended
+diff including new files. What could you remove while preserving the agreed behavior? Fix findings and verify
+corrections.
+
+For consequential state changes or checks, turn the planned counterexample into a regression through the consumer. Vary
+one input at a time with other requirements satisfied. Verify the intended result and the absence of forbidden effects.
+If the evidence cannot distinguish the outcomes, revisit the design or report the gap.
+
+For consequential changes with tests that depend on shared resources or timing, repeat the affected suite under normal
+concurrency. Investigate inconsistent results before claiming success.
 
 For substantial or high-risk changes demonstrate test sensitivity and use the [testing](../dstack/references/testing.md)
 and [review](../dstack/references/review.md) guides. For substantial or conflicting guidance use
@@ -42,12 +56,14 @@ and [review](../dstack/references/review.md) guides. For substantial or conflict
 
 ## Record and report
 
-Keep incomplete or blocked work open with handoff evidence. Skip routine readback before close. Refresh ownership,
-blockers and scope on interruption, lease expiry, possible concurrent writes, changed assumptions or any doubt about
-freshness. Verify group integration before closing parents. Only for verified completion run
+Before closing, read `bd show "$id" --include-comments --json`. Check ownership, status, blockers and new comments.
+Compare observed results with the current agreement. Verify group integration before closing parents. Keep incomplete
+work open. For a handoff on your own task, append evidence and the next action with `bd note`.
+
+Only for verified completion, use the revision from that review, preserving every digit and the sign.
 
 ```bash
-bd close "$id" --reason "$result_and_checks" --json | "$s/task-context" "$id" --result close
+bd close "$id" --if-revision="$revision" --reason "$result_and_checks" --json | "$s/task-context" "$id" --result close
 ```
 
 Verify ID, closed status and reason. Show how to try the result, expected outcome and remaining gaps. Suggest a commit

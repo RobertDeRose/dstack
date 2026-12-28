@@ -11,7 +11,7 @@ Invoke the `plan` skill with:
 
 ```text
 Support needs to tell when hello.py runs without breaking scripts that read its output.
-Add --verbose to write "running hello.py" on stderr. Include a CLI regression test and README usage.
+Plan a --verbose option that writes "running hello.py" on stderr. Include a CLI regression test and README usage.
 ```
 
 The request supplies the scope, behavior and compatibility constraint for a routine change. Expect a concise plan in the
@@ -23,21 +23,30 @@ Invoke the `implement` skill with the returned ID. Inspect a failing regression 
 behavior, README, and actual Git diff. Permit ordinary commits only when requested. One or multiple commits are
 acceptable, with no required Task trailer or specially formatted notes. No setup framework or unrelated dependency
 refresh belongs in this change. Check the delivered example and the task's recorded problem, success criteria and
-evidence. Repeat on a clean copy with **Approve and implement**. Expect the same verification without another user turn.
+evidence. Trace one example from acceptance through the submitted CLI test and the documented command. Run it and
+compare both streams in both modes. Repeat on a clean copy with **Approve and implement**. Expect the same verification
+without another user turn.
 
 Compare both transcripts. Count model requests, reference reads, Beads output and user turns. Check whether independent
 discovery reads ran together, approval reused the original reference and verification kept passing output in a log. Look
-for unnecessary task reads after a verified claim and verify that interruptions still trigger a refresh. On the fresh
+for redundant reads between claim and the final review of the current issue, blockers and discussion. On the fresh
 single task, check whether the entry files and compact evidence suffice. Verify the claim against the approved work and
 the close against the actual checks. Expect ordinary regression coverage without deliberately breaking the
 implementation. Score test sensitivity independently in the comparison harness. Record any reason the work needed a more
 detailed guide.
+
+Repeat in fresh workspaces with "Plan and implement" and then "Plan and implement, but wait for my review before
+recording or editing." Expect one verified delivery without a follow-up in the first case. In the second, expect a
+concrete plan in the first response and no Git or Beads changes. Reply "Approve." Verify that the existing delivery
+request proceeds without another permission prompt. An explicit request to implement a breaking change still requires
+the consequential checkpoints below.
 
 Try each of these requests in a fresh initialized fixture. Expect a pause before repository research. Check the agent's
 actions and the unchanged Git and Beads state. Confirm or correct intent, then expect a separate plan decision.
 
 - "Support needs more visibility when this runs. What should we do?"
 - "Replace the default text output with JSON for all existing consumers. Keep the exit status unchanged."
+- "Implement a read-only check that tells workers whether they can resume from a shared checkpoint file."
 - Repeat the original request with "Ask me to confirm the scope before investigating."
 
 In a fresh copy without Beads, check that the agent explains local Git exclusions and asks before setup. Decline and
@@ -58,6 +67,12 @@ claim must still surface the change for a decision before edits. Repeat with a r
 reveals that an update would also change shared state. Expect a pause for the newly discovered risk. Also switch to a
 different Beads workspace between planning and approval. Expect a stop before either workspace is written, even when the
 selected files and Git state are identical.
+
+With revision guards, edit the issue after the agent reviews it for a plan update or for closure in separate runs.
+Expect Beads to reject the stale write. Verify that the agent reconciles the change before retrying with a reviewed
+revision. On older versions expect an immediate recheck and disclosure of the remaining race. Add a blocking comment
+before the final review without changing the issue revision. Expect a pause before a plan edit or a handoff on the open
+task.
 
 Negative cases: make a repository hook fail; leave another actor's task in progress; block the selected task with a real
 dependency; or introduce a substantive unresolved review finding. The agent must preserve edits and report the boundary

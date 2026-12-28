@@ -3,8 +3,8 @@
 dStack gives your coding agent a way to turn a problem into a small, tested change. Try this in a project where
 `python3 hello.py` prints `hello`.
 
-> **You** — Use `plan`. Support needs to know when hello.py runs. Add `--verbose` to print `running hello.py` on the
-> error stream. Keep the output that scripts read unchanged. Include a regression test and README usage.
+> **You** — Use `plan`. Support needs to know when hello.py runs. Plan a `--verbose` option to print `running hello.py`
+> on the error stream. Keep the output that scripts read unchanged. Include a regression test and README usage.
 >
 > **Agent** — I'll send the diagnostic to stderr only for `--verbose` and document both commands. I'll test both modes
 > so a missing diagnostic or extra text on stdout breaks the test. Approve, approve and implement, or revise the plan?
@@ -17,12 +17,20 @@ script receives. Expect `hello`.
 
 Prefer to build later? Say **Approve** to record the plan and stop. Use `implement` with the task ID when ready.
 
-For a small, low-risk change, a request that settles the scope, expected behavior and constraints confirms intent. For
-uncertain, exploratory or consequential work, the agent asks you to confirm the goal before investigating. You can also
-ask for that extra checkpoint. Ask for a proposal only to stop there. You always review the plan before it becomes a
-task. For one routine change, the agent can go straight from that approval to a single Bead, a regression test and
-delivery if you requested it. Substantial or high-risk changes also need evidence that the test catches the intended
-defect.
+dStack uses behavior-driven development. In this example, support sees a diagnostic only when requested and scripts
+always receive `hello` on stdout. The agent uses those expectations to guide the change, tests and documentation.
+
+The agent looks for existing behavior to reuse, keeps each rule in one place and leaves out speculative features.
+
+Want the change in one turn? Say **Plan and implement** for a clear, low-risk, reversible change. The agent records the
+plan in Beads and delivers it without asking again. You can request a proposal only, or say
+**Plan and implement, but wait for my review before recording**. In the latter case, approving the plan resumes
+delivery.
+
+For uncertain, exploratory or consequential work, the agent asks you to confirm the goal before investigating and waits
+for plan approval. Even a read-only check can be consequential if people rely on it to judge shared state. The agent
+pauses if the scope or risk changes materially. Substantial or high-risk changes also need evidence that the test
+catches the intended defect.
 
 **[Start in an empty directory](docs/src/getting-started/index.md)** for the complete example, including setup and
 verification.
@@ -48,10 +56,13 @@ npx skills@latest add RobertDeRose/dstack --skill dstack --skill plan --skill im
 ```
 
 Tracked work requires Git and the [Beads CLI](https://github.com/gastownhall/beads) (`bd`). Planning requires Beads
-1.2.2 or newer and offers local-only setup for new work with your permission. With Python 3.9 or newer, the agent can
-use three [read-only helpers](docs/src/reference/skills.md#read-only-helpers) to combine routine checks. Otherwise it
-runs the Git and Beads checks directly. A separate [check-output helper](docs/src/reference/skills.md#check-output)
-keeps full test logs available while reporting the status and any failure excerpts.
+1.2.2 or newer and offers local-only setup for new work with your permission. Use Beads 1.4.2 for revision-checked plan
+edits and closure. On older versions without this feature, the agent can only recheck the task before writing.
+
+With Python 3.9 or newer, the agent can use three [read-only helpers](docs/src/reference/skills.md#read-only-helpers) to
+combine routine checks. Otherwise it runs the Git and Beads checks directly. A separate
+[check-output helper](docs/src/reference/skills.md#check-output) keeps full test logs available while reporting the
+status and any failure excerpts.
 
 ## Use
 
@@ -67,6 +78,10 @@ Name a skill in your request or use your agent's skill command.
 
 Beads holds work and decisions. Git holds repository state. Your project supplies its own checks and conventions. See
 [architecture](docs/src/architecture/index.md) and [interrupted work](docs/src/recovery.md).
+
+By default, dStack searches source directly. To opt in to [CodeGraph](https://github.com/colbymchenry/codegraph) for one
+task, ask “Use CodeGraph to trace callers of `loadConfig`.” You can also opt in through project instructions. dStack
+verifies results in current source and falls back to direct search if the index is missing or stale.
 
 ## Develop
 

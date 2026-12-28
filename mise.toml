@@ -1,5 +1,5 @@
 [tools]
-"aqua:gastownhall/beads" = "1.3.0"
+"aqua:gastownhall/beads" = "1.4.2"
 "aqua:owenlamont/ryl" = "latest"
 "github:rust-lang/mdBook" = "0.5.4"
 actionlint = "latest"

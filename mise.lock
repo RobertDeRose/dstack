@@ -26,26 +26,26 @@ url_api = "https://api.github.com/repos/rhysd/actionlint/releases/assets/3849248
 provenance = "github-attestations"
 
 [[tools."aqua:gastownhall/beads"]]
-version = "1.3.0"
+version = "1.4.2"
 backend = "aqua:gastownhall/beads"
-specifiers = ["1.3.0"]
+specifiers = ["1.4.2"]
 
 [tools."aqua:gastownhall/beads"."platforms.linux-arm64"]
-checksum = "sha256:4ce9446a68edc13202b76c84a47d66fb3dad2787b6464c9522a108faf9c1c608"
-url = "https://github.com/gastownhall/beads/releases/download/v1.3.0/beads_1.3.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/566364067"
+checksum = "sha256:984bb87255cba294343b22cc2e783531edf2e08842a1eb4b5568313dd80f3318"
+url = "https://github.com/gastownhall/beads/releases/download/v1.4.2/beads_1.4.2_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/917905557"
 provenance = "github-attestations"
 
 [tools."aqua:gastownhall/beads"."platforms.linux-x64"]
-checksum = "sha256:2f92b904ecf35b607e44dc5c39229173af69c54f1183e8d709f1773540cdcf3b"
-url = "https://github.com/gastownhall/beads/releases/download/v1.3.0/beads_1.3.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/566364019"
+checksum = "sha256:14b7d8edd3c45a1799f45bdfdfcf1a57dd85a83ec05432d9bcc8f4eb434d676b"
+url = "https://github.com/gastownhall/beads/releases/download/v1.4.2/beads_1.4.2_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/917905387"
 provenance = "github-attestations"
 
 [tools."aqua:gastownhall/beads"."platforms.macos-arm64"]
-checksum = "sha256:7cc77367d0b84c50243a1108bc1f73648699211257d414b917540bf868e6bb85"
-url = "https://github.com/gastownhall/beads/releases/download/v1.3.0/beads_1.3.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/566378329"
+checksum = "sha256:78456b1e8db1f77033b36237adcb77212c68882d57148eae7d530af0758e7673"
+url = "https://github.com/gastownhall/beads/releases/download/v1.4.2/beads_1.4.2_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/917932479"
 provenance = "github-attestations"
 
 [[tools."aqua:owenlamont/ryl"]]
