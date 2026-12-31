@@ -303,10 +303,16 @@ def check_codex(rollout, repo, sid, prompts, model, effort, *, interviews=()):
     )
     require(answers == list(interviews), "interview history mismatch")
     digest = hashlib.sha256(json.dumps(instructions).encode()).hexdigest()
-    return {"version": seen[0], "tools": sorted(tools), "prompts": len(actual), "instructions": digest}
+    return {
+        "model": model,
+        "version": seen[0],
+        "tools": sorted(tools),
+        "prompts": len(actual),
+        "instructions": digest,
+    }
 
 
-def check_claude(events, debug, repo, sid, model, *, interview=False):
+def check_claude(events, debug, repo, sid, prompt, model, *, interview=False):
     """Require positive startup evidence. Built-in CLI modules are recorded separately."""
     initial, completed = [], False
     for event in records(events):
@@ -325,8 +331,16 @@ def check_claude(events, debug, repo, sid, model, *, interview=False):
                 "external or unknown Claude plugin",
             )
             initial.append(
-                {"version": event["claude_code_version"], "builtins": sorted(p["name"] for p in plugins)}
+                {
+                    "model": event["model"],
+                    "version": event["claude_code_version"],
+                    "builtins": sorted(p["name"] for p in plugins),
+                }
             )
+        elif event["type"] == "user":
+            # The stream normally holds only tool results. Any recorded text must be this turn's prompt.
+            text = [part["text"] for part in message_blocks(event["message"]) if part["type"] == "text"]
+            require(not text or "".join(text) == prompt, "unexpected Claude input")
         elif event["type"] == "result":
             completed = event.get("subtype") == "success" and not event.get("is_error")
     require(initial and completed and all(i == initial[0] for i in initial), "incomplete Claude turn")
@@ -351,7 +365,8 @@ def verify_turn(engine, repo, folder, sid, prompts, model, profile=None, *, inte
     """Check raw outputs before accepting a result or allowing another turn."""
     events = folder / "events.jsonl"
     if engine == "claude":
-        return check_claude(events, folder / "debug.log", repo, sid, model, interview=bool(interviews))
+        debug = folder / "debug.log"
+        return check_claude(events, debug, repo, sid, prompts[-1], model, interview=bool(interviews))
     require(engine == "codex", "unsupported engine")
     check_profile(profile)
     workers, reviewers = [], []
@@ -532,7 +547,7 @@ def verify_session(session, engine, model, prompts, pin=None, allowed=(), refere
     if engine == "codex":
         first = verify_turn(engine, repo, folders[-1], sid, prompts, model, home)
     if reference is not None:
-        for key in ("version", "tools", "builtins", "instructions"):
+        for key in ("model", "version", "tools", "builtins", "instructions"):
             require(first.get(key) == reference.get(key), f"changed since clean probe: {key}")
     require(not pin or (skills and set(required_skills) <= skills), "missing workflow access")
     return {**first, "skills": sorted(skills)}

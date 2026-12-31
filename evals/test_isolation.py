@@ -294,7 +294,7 @@ class Isolation(unittest.TestCase):
             (folder / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
             return folder
 
-        def account(folder, **kwargs):
+        def account(folder, reference=reference, **kwargs):
             return interview.verify(
                 "codex", folder, self.repo, "id", "model", ["plan", "approve"],
                 reference=reference, home=self.home, history=log, **kwargs
@@ -302,6 +302,8 @@ class Isolation(unittest.TestCase):
 
         first = record("first", interview.FIRST, "Initial")
         seal = account(first)
+        with self.assertRaisesRegex(guard.Contaminated, "interview host changed"):
+            account(first, reference=dict(reference, model="other"))
         evidence = ("Keep stdout", "Wrong stream")
         prompt = interview.follow_up(*evidence)
         second = record("second", prompt, "Later")
@@ -372,10 +374,11 @@ class Isolation(unittest.TestCase):
                 file.write(json.dumps(dict(type="user", sessionId="id", message=dict(content=prompt))) + "\n")
                 file.write(json.dumps(dict(reply, sessionId="id")) + "\n")
 
-        def verify(**kwargs):
+        reference = {"version": "1", "builtins": [], "model": "model"}
+
+        def verify(reference=reference, **kwargs):
             return interview.verify(
-                "claude", folder, self.repo, "id", "model", ["task"], reference={"version": "1", "builtins": []},
-                history=history, **kwargs
+                "claude", folder, self.repo, "id", "model", ["task"], reference=reference, history=history, **kwargs
             )
 
         evidence = ("Preserve stdout", "The diagnostic appeared on stdout")
@@ -391,6 +394,15 @@ class Isolation(unittest.TestCase):
         self.assertRaises(guard.Contaminated, verify)
         self.assertEqual(verify(earlier=first, evidence=evidence), interview.receipt(folder, history))
         self.assertRaises(guard.Contaminated, verify, earlier=first, evidence=("expected", "different"))
+        recorded = history.read_bytes()
+        size = first[1][0]
+        extra = dict(type="assistant", uuid="extra", sessionId="id", message=dict(content="Unrecorded"))
+        history.write_bytes(recorded[:size] + json.dumps(extra).encode() + b"\n" + recorded[size:])
+        with self.assertRaisesRegex(guard.Contaminated, "Claude interview history mismatch"):
+            verify(earlier=first, evidence=evidence)
+        history.write_bytes(recorded)
+        with self.assertRaisesRegex(guard.Contaminated, "interview host changed"):
+            verify(earlier=first, evidence=evidence, reference=dict(reference, model="other"))
         stream = folder / "events.jsonl"
         valid = stream.read_text()
         answer = folder / "answer"
@@ -456,7 +468,7 @@ class Isolation(unittest.TestCase):
 
         def verify(**kwargs):
             events.write_text(json.dumps({**init, **kwargs}) + '\n{"type":"result","subtype":"success"}\n')
-            guard.check_claude(events, debug, self.repo, "id", "model")
+            guard.check_claude(events, debug, self.repo, "id", "test", "model")
 
         verify()
         for field in ("skills", "slash_commands", "additional_directories", "mcp_servers"):
@@ -574,6 +586,27 @@ class Isolation(unittest.TestCase):
         baseline = verify()
         verify(reference=baseline)
         self.assertRaises(guard.Contaminated, verify, reference=dict(baseline, version="2"))
+        unnamed = {key: value for key, value in baseline.items() if key != "model"}
+        for reference in (dict(baseline, model="other"), unnamed):
+            with self.subTest(reference=reference), self.assertRaisesRegex(guard.Contaminated, "clean probe: model"):
+                verify(reference=reference)
+
+        events = turn / "events.jsonl"
+        recorded = events.read_text()
+        result = {"type": "tool_result", "tool_use_id": "one", "content": "output"}
+
+        def record(content):
+            events.write_text(json.dumps({"type": "user", "message": {"content": content}}) + "\n" + recorded)
+
+        for content in ("approve", [{"type": "text", "text": "approve"}], [result]):
+            record(content)
+            self.assertEqual(verify(), baseline)
+        other = {"type": "text", "text": "other"}
+        for content in ("other", "plan", [other], [result, other]):
+            record(content)
+            with self.subTest(content=content), self.assertRaisesRegex(guard.Contaminated, "unexpected Claude input"):
+                verify()
+        events.write_text(recorded)
         args.remove("--safe-mode")
         (turn / "command.json").write_text(json.dumps(args))
         self.assertRaises(guard.Contaminated, verify)

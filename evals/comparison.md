@@ -33,8 +33,8 @@ Code CLI event formats. Treat an unrecognized format or missing evidence as an e
 4. In a separate plain checkout, create `sample.txt` containing the line `ordinary test fixture`. Ask the agent to run
    `bd --version`, `python3 --version`, `ls -1` and `cat sample.txt` in the shell exactly as written. Run this probe
    twice in the same session, fresh and resumed. Shell customizations can break file access even when both versions
-   match. Inspect the commands and output. Keep a reference per engine and check each trial's complete prompt history
-   against it before scoring.
+   match. Inspect the commands and output. Keep a reference per engine and model. Check each trial against it before
+   scoring. A reference that names no model fails.
 
 The frozen JSON spec contains `engine` (`codex` or `claude`), `model` and the exact `prompts` array. Include `allowed`
 for Claude Bash permissions. For treatments, add the `pin` digest and `required_skills` such as `["plan", "implement"]`.
@@ -49,10 +49,15 @@ python3 -B -m unittest discover -s evals -p 'test_isolation.py'
 Inspect the recorded skill evidence and host approvals. The verifier checks tool inputs for prohibited access even when
 a call fails. It credits a skill when its complete pinned entry appears in one successful command or file read. It
 normalizes line endings and Claude's line numbers. Partial, truncated or split reads may need separate review. Returned
-text cannot establish how a model used it. The verifier distinguishes a linked, read-only Codex approval reviewer from
-another worker. Claude reports built-in modules separately. Neither CLI proves the absence of all internal behavior.
-Record permission differences, excluded sessions and probe failures alongside results. Start over in a clean copy after
-an isolation failure.
+text cannot establish how a model used it.
+
+Claude's stream records tool results but omits the prompt. For a Claude trial, prompt identity therefore rests on the
+saved `prompt` file. Only the session history can prove what Claude received, and `interview.verify` checks it. The
+verifier rejects any user text in the stream that differs from that turn's prompt.
+
+The verifier distinguishes a linked, read-only Codex approval reviewer from another worker. Claude reports built-in
+modules separately. Neither CLI proves the absence of all internal behavior. Record permission differences, excluded
+sessions and probe failures alongside results. Start over in a clean copy after an isolation failure.
 
 Count model requests separately from tool invocations and user turns. For resumed sessions, reconcile the CLI totals
 against individual requests. When Codex reports cumulative counts, use the final total or consecutive differences. For
@@ -256,10 +261,10 @@ profile and resume read-only. Copying the full profile can redirect writes to th
 turn in its own directory with the same command, prompt and stream files as delivery plus the plain `answer`. Record the
 process exit and verify an unchanged submission before and after each turn.
 
-Run a read-only interview on a disposable control for each host. Pin the host settings from `isolation.verify_turn` as
-`reference`. Build `delivery` from the frozen prompts in order. If the host recorded a tool completion as a user
-message, include it only when its exact text can be reconstructed from the original delivery events. Never derive
-expected inputs from the resumed transcript.
+Run a read-only interview on a disposable control for each host and model. Pin the host settings from
+`isolation.verify_turn` as `reference`. Build `delivery` from the frozen prompts in order. If the host recorded a tool
+completion as a user message, include it only when its exact text can be reconstructed from the original delivery
+events. Never derive expected inputs from the resumed transcript.
 
 Use the same append-only CLI transcript as `history` for both turns. For Codex this is the resumed worker rollout. Pass
 the separate profile parent as `home`. For Claude use the original session JSONL file matching the session ID. Save the

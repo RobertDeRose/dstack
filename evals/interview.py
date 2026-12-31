@@ -55,6 +55,8 @@ def verify(engine, folder, repo, sid, model, delivery, *, reference, history, ea
     require(delivery and all(delivery), "missing delivery prompts")
     prompts = [*delivery, FIRST]
     answers = []
+    events = folder / "events.jsonl"
+    streams = [events]
     if evidence is not None:
         require(earlier is not None, "missing first interview")
         first, seal = earlier
@@ -64,6 +66,7 @@ def verify(engine, folder, repo, sid, model, delivery, *, reference, history, ea
         require(json.loads((first / "command.json").read_text()) == argv, "different first session")
         answers.append((first / "answer").read_text().strip())
         prompts.append(follow_up(*evidence))
+        streams.insert(0, first / "events.jsonl")
     else:
         require(earlier is None, "missing independent observation")
     require((folder / "prompt").read_text() == prompts[-1], "interview prompt drift")
@@ -73,17 +76,16 @@ def verify(engine, folder, repo, sid, model, delivery, *, reference, history, ea
     answers.append(answer)
     require(all(answers), "empty interview")
     host = verify_turn(engine, repo, folder, sid, prompts, model, home, interviews=answers, history=history)
-    for key in ("version", "instructions", "tools") if engine == "codex" else ("version", "builtins"):
+    for key in ("model", "version", *(("instructions", "tools") if engine == "codex" else ("builtins",))):
         require(host[key] == reference[key], "interview host changed")
-    events = folder / "events.jsonl"
     verify_stream(events, engine, answer)
     if engine == "claude":
-        verify_claude_history(history, events, sid, prompts, len(delivery), answer)
+        verify_claude_history(history, streams, sid, prompts, len(delivery), answer)
     return receipt(folder, history)
 
 
-def verify_claude_history(history, events, sid, prompts, delivered, answer):
-    """Claude's output stream omits the input. Match this reply to the original session."""
+def verify_claude_history(history, streams, sid, prompts, delivered, answer):
+    """Claude's output stream omits the input. Match every interview reply to the original session."""
     def reply(event):
         blocks = message_blocks(event["message"])
         return event["uuid"], "".join(part["text"] for part in blocks if part["type"] == "text")
@@ -96,13 +98,14 @@ def verify_claude_history(history, events, sid, prompts, delivered, answer):
         content = event["message"]["content"]
         if event["type"] == "user" and isinstance(content, str):
             actual.append(content)
-            replies.clear()
+            if len(actual) > delivered:
+                replies.append([])
         elif len(actual) > delivered:
             require(event["type"] == "assistant", "extra interview input")
-            replies.append(reply(event))
-    streamed = [reply(event) for event in records(events) if event["type"] == "assistant"]
-    require(actual == prompts and replies and replies == streamed, "Claude interview history mismatch")
-    require("".join(text for _, text in replies).strip() == answer, "Claude answer mismatch")
+            replies[-1].append(reply(event))
+    streamed = [[reply(event) for event in records(events) if event["type"] == "assistant"] for events in streams]
+    require(actual == prompts and replies == streamed, "Claude interview history mismatch")
+    require("".join(text for _, text in replies[-1]).strip() == answer, "Claude answer mismatch")
 
 
 def verify_stream(events, engine, answer):
