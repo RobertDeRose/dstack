@@ -257,6 +257,7 @@ case "$2" in
                   "comment_count":2,"comments":[{"text":"First"}]}]' ;;
     comments) echo "$HISTORY" ;;
     ready) echo '[{"id":"p-1"}]' ;;
+    blocked) echo '[]' ;;
     *) exit 2 ;;
 esac
 """)
@@ -302,14 +303,74 @@ esac
         project(json.dumps([row]), "close")
         project(json.dumps([{**row, "status": "closed"}]), "close")
 
-    @unittest.skipUnless(shutil.which("bd"), "requires Beads")
-    def test_compact_revision_guards_edits_and_completion(self):
-        if "--if-revision" not in self.command("bd", "close", "--help"):
-            self.skipTest("installed Beads predates revision guards")
+    def track(self):
         self.command(
             "bd", "init", "--stealth", "--non-interactive", "--init-if-missing",
             "--skip-agents", "--skip-hooks",
         )
+
+    @unittest.skipUnless(shutil.which("bd"), "requires Beads")
+    def test_claimed_task_shows_new_blocker_and_expiry(self):
+        self.track()
+        task, blocker = [self.command("bd", "create", title, "--silent") for title in ("Work", "Blocker")]
+        selected = self.helper("task-context", task, "--compact")
+        self.assertTrue(selected["in_ready"])
+        self.assertFalse(selected["blocked"])
+        # The dependency arrives between selection and claim. Beads still grants the claim.
+        self.command("bd", "dep", "add", task, blocker)
+        receipt = self.command("bd", "update", task, "--claim", "--json")
+        claimed = self.helper("task-context", task, "--result", "claim", stdin=receipt)
+        expiry = json.loads(receipt)[0]["lease_expires_at"]
+        self.assertEqual(claimed["lease_expires_at"], expiry)
+        context = self.helper("task-context", task, "--compact")
+        self.assertTrue(context["blocked"])
+        self.assertEqual(context["issue"]["lease_expires_at"], expiry)
+        self.command("bd", "close", blocker, "--reason", "Done")
+        context = self.helper("task-context", task, "--compact")
+        self.assertFalse(context["blocked"])
+        self.assertFalse(context["in_ready"])
+        self.command("bd", "update", task, "--status", "blocked")
+        self.assertTrue(self.helper("task-context", task, "--compact")["blocked"])
+
+    @unittest.skipUnless(shutil.which("bd"), "requires Beads")
+    def test_wrapped_json_reads_errors_and_receipts(self):
+        self.env["BD_JSON_ENVELOPE"] = "1"
+        self.assertEqual(self.helper("preflight", fails=True)["error"], "missing_workspace")
+        self.track()
+        self.assertEqual(self.helper("preflight", "--plan")["total_issues"], 0)
+        task = self.command("bd", "create", "Work", "--silent")
+        self.assertTrue(self.helper("task-context", task, "--compact")["in_ready"])
+        self.assertIn("error", self.helper("task-context", "missing-1", fails=True))
+        receipt = self.command("bd", "update", task, "--claim", "--json")
+        self.assertIn("data", json.loads(receipt))
+        claimed = self.helper("task-context", task, "--result", "claim", stdin=receipt)
+        self.assertEqual(claimed["status"], "in_progress")
+
+    @unittest.skipUnless(shutil.which("bd"), "requires Beads")
+    def test_memory_named_like_the_wrapper_does_not_hide_others(self):
+        self.track()
+        self.command("bd", "remember", "timeout data", "--key", "data")
+        for wrapped in ("0", "1"):
+            with self.subTest(wrapped=wrapped):
+                self.env["BD_JSON_ENVELOPE"] = wrapped
+                self.command("bd", "remember", "timeout is 30", "--key", "limit")
+                before = self.helper("check-changes", "--memory", "timeout")
+                self.command("bd", "remember", "timeout is 45", "--key", "limit")
+                self.assertEqual(self.changed(before), {"memories": ["timeout"]})
+
+    @unittest.skipUnless(shutil.which("bd"), "requires Beads")
+    def test_task_created_during_approval_is_a_change(self):
+        self.track()
+        saved = self.helper("check-changes", "--save", "--workspace")["since"]
+        self.assertEqual(self.helper("check-changes", "--since", saved), {"changed": {}})
+        self.command("bd", "create", "Same outcome", "--silent")
+        self.assertEqual(self.helper("check-changes", "--since", saved), {"changed": {"issue_count": True}})
+
+    @unittest.skipUnless(shutil.which("bd"), "requires Beads")
+    def test_compact_revision_guards_edits_and_completion(self):
+        if "--if-revision" not in self.command("bd", "close", "--help"):
+            self.skipTest("installed Beads predates revision guards")
+        self.track()
         task = self.command("bd", "create", "Keep stdout stable", "--silent")
 
         def current():
@@ -351,15 +412,7 @@ esac
         self.assertEqual(
             self.helper("preflight", fails=True)["error"], "missing_workspace"
         )
-        self.command(
-            "bd",
-            "init",
-            "--stealth",
-            "--non-interactive",
-            "--init-if-missing",
-            "--skip-agents",
-            "--skip-hooks",
-        )
+        self.track()
         self.assertEqual(self.helper("preflight")["root"], str(self.repo))
         plan = self.helper("preflight", "--plan")
         self.assertEqual(plan["total_issues"], 0)

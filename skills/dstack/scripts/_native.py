@@ -14,7 +14,9 @@ def fail(message, **details):
 
 def read(*args):
     try:
-        return subprocess.run(args, capture_output=True, check=False)
+        # Ask Beads for bare JSON. A wrapped result can look like a memory named "data".
+        env = dict(os.environ, BD_JSON_ENVELOPE="0")
+        return subprocess.run(args, capture_output=True, check=False, env=env)
     except OSError as exc:
         fail(str(exc))
 
@@ -60,6 +62,14 @@ def workspace(repo):
         if main != f"worktree {path.parent}" or path.name != ".beads":
             fail("Unexpected Beads workspace", root=str(repo), workspace=str(path))
     return str(path)
+
+
+def total_issues():
+    status = bd("status")
+    if not isinstance(status, dict) or not isinstance(status.get("summary"), dict):
+        fail("Unexpected bd status result")
+    count = status["summary"].get("total_issues")
+    return count if type(count) is int and count >= 0 else None
 
 
 def issue(task_id):

@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from _native import bd, fail, git, issue, root, workspace
+from _native import bd, fail, git, issue, root, total_issues, workspace
 
 
 def digest(value):
@@ -53,6 +53,8 @@ def snapshot(files, issues, memories, check_workspace=False):
     }
     if check_workspace or issues or memories:
         result["workspace"] = workspace(repo)
+        # A task created later has no ID to select, but it can already own the planned outcome.
+        result["issue_count"] = total_issues()
     for key in issues:
         result["issues"][key] = digest(issue(key))
     for term in memories:

@@ -11,7 +11,7 @@ from _native import bd, fail, git, issue, root, workspace
 
 SCOPE = ("title", "issue_type", "description", "design", "acceptance_criteria")
 CONTEXT = (
-    "id", "revision", "status", "assignee", "owner", *SCOPE, "notes", "comments", "comment_count",
+    "id", "revision", "status", "assignee", "lease_expires_at", "owner", *SCOPE, "notes", "comments", "comment_count",
     "comments_omitted", "parent", "dependencies", "dependents", "dependency_count", "dependent_count",
     "blockers", "defer_until", "close_reason",
 )
@@ -26,6 +26,9 @@ def write_result(task_id, operation):
         rows = json.load(sys.stdin)
     except ValueError:
         fail("Invalid Beads write result")
+    # The caller's BD_JSON_ENVELOPE setting can wrap the list.
+    if isinstance(rows, dict):
+        rows = rows.get("data")
     if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
         fail("Expected one Beads write result")
     task = rows[0]
@@ -43,21 +46,27 @@ def write_result(task_id, operation):
     return select(task, ("id", "status", "close_reason"))
 
 
+def listed(task_id, *query):
+    rows = bd(*query)
+    if not isinstance(rows, list) or any(
+        not isinstance(row, dict) or not row.get("id") for row in rows
+    ):
+        fail(f"Unexpected bd {query[0]} result")
+    return any(row["id"] == task_id for row in rows)
+
+
 def context(task_id, compact):
     repo = root()
     path = workspace(repo)
     task = issue(task_id)
-    ready = bd("ready", "--limit", "0")
-    if not isinstance(ready, list) or any(
-        not isinstance(row, dict) or not row.get("id") for row in ready
-    ):
-        fail("Unexpected bd ready result")
     return {
         "root": str(repo),
         "workspace": path,
         "git": git("status", "--short", "--branch"),
         "issue": select(task, CONTEXT) if compact else task,
-        "in_ready": any(row["id"] == task_id for row in ready),
+        "in_ready": listed(task_id, "ready", "--limit", "0"),
+        # Beads lists tasks blocked by dependencies, not those marked blocked by hand.
+        "blocked": task["status"] == "blocked" or listed(task_id, "blocked"),
     }
 
 

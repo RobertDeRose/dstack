@@ -17,6 +17,10 @@ For new local tracking, offer Beads' `--stealth` mode. This updates Git's local 
 commits. Other clones will need their own setup. Ordinary initialization can create a Git commit. If the project needs
 shared setup or this mode is unavailable, resolve setup separately before retrying.
 
+Setup can still edit one tracked file. If a tracked `.gitignore` contains the line
+`# Beads / Dolt files (added by bd init)`, stealth setup removes that section. Check for it with
+`git grep -n 'added by bd init' -- .gitignore` and disclose the edit before asking for consent.
+
 With explicit consent, recheck the repository, workspace and Git status. Run this at the intended root only if Beads
 still reports no workspace.
 
@@ -31,9 +35,9 @@ back to a different mode. Initialization grants no permission to create issues.
 
 Use `--compact` for routine context. For disputed evidence or richer metadata omit it. Reuse fresh
 [task-context](../scripts/task-context) output from planning or run it once with the full ID. It includes the workspace,
-Git status, selected issue, comments and membership in the complete native ready set. Without the helper, verify the
-workspace, inspect Git status and use `bd show "$id" --include-comments --json`. Filter broad results inside the tool
-call so only selected records enter the conversation.
+Git status, selected issue, comments, membership in the complete native ready set and whether the issue is blocked.
+Without the helper, verify the workspace, inspect Git status and use `bd show "$id" --include-comments --json`. Filter
+broad results inside the tool call so only selected records enter the conversation.
 
 ## Revision guards
 
@@ -66,12 +70,15 @@ failed/truncated query is not readiness evidence, and an empty ready result is n
 Stop for a blocker or another actor's claim. Preserve the configured actor and resume their existing claim directly.
 Otherwise claim only the selected authorized ready task atomically. Verify `in_progress` and that the assignee is the
 current actor. Compare the returned scope, design and acceptance with the approved task before editing. Fetch missing
-fields and resolve material differences or claim conflicts before proceeding. Reuse the verified claim during continuous
-work. Refresh it on interruption, possible competing updates or lease expiry, and check the current agreement at close.
+fields and resolve material differences or claim conflicts before proceeding. Then check that the exact ID is absent
+from `bd blocked --json`. A claim succeeds even if a blocker was added after selection, and an in-progress task never
+appears in `bd ready`, blocked or not. Reuse the verified claim during continuous work. A claim with `lease_expires_at`
+can pass to another worker after that time. Renew it with `bd heartbeat "$id"`. Refresh the claim on interruption,
+possible competing updates or lease expiry, and check the current agreement at close.
 
 ```bash
 set -o pipefail
-bd update "$id" --claim --json | jq -ce '.[] | {id,status,assignee,description,design,acceptance_criteria}'
+BD_JSON_ENVELOPE=0 bd update "$id" --claim --json | jq -ce '.[] | {id,status,assignee,description,design,acceptance_criteria}'
 ```
 
 Use `bd worktree` when isolation helps. Worktrees share the database and claims.
@@ -90,5 +97,6 @@ Verify `closed` and the recorded evidence.
 
 ```bash
 set -o pipefail
-bd close "$id" --if-revision="$revision" --reason "$result_and_evidence" --json | jq -ce '.[] | {id,status,close_reason}'
+BD_JSON_ENVELOPE=0 bd close "$id" --if-revision="$revision" --reason "$result_and_evidence" --json |
+  jq -ce '.[] | {id,status,close_reason}'
 ```

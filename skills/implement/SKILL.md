@@ -32,8 +32,11 @@ bd update "$id" --claim --json | "$s/task-context" "$id" --result claim
 ```
 
 Verify ID, in-progress status, current actor and unchanged scope, design and acceptance before editing. Resolve
-conflicts first. Reuse the verified claim during delivery. For complex tasks or missing fields consult
-[native work](../dstack/references/native-work.md) and fetch missing evidence.
+conflicts first. Beads can grant a claim on a task that was just blocked, so run `scripts/task-context ID --compact`
+after claiming and on resume. If `blocked` is true, report the blocker and stop before editing. Reuse the verified claim
+during delivery. Before continuing past `lease_expires_at`, run `bd heartbeat ID` to renew the claim. If it fails, stop
+and recheck ownership. For complex tasks or missing fields consult [native work](../dstack/references/native-work.md)
+and fetch missing evidence.
 
 ## Deliver and verify
 
