@@ -32,9 +32,10 @@ count is zero. On preflight failure use [workspace guidance](../dstack/reference
 Never repair or install here.
 
 If a plan decision is needed, run `scripts/check-changes --save --workspace [--issue ID] [--memory TERM] FILE...` before
-the reads supporting your plan. Match the workspace and retain the `since` reference and selected inputs. Without
-temporary storage omit `--save` and keep inline JSON. Batch independent reads. If the selection expands, refresh the
-baseline and verify earlier findings.
+the reads supporting your plan. Give files relative to the repository root. Match the workspace and retain the `since`
+reference and selected inputs. `missing` lists files that don't exist. Unless the plan creates them, correct the path
+and capture again. Without temporary storage omit `--save` and keep inline JSON, where a missing file is `null`. Batch
+independent reads. If the selection expands, refresh the baseline and verify earlier findings.
 
 Probe the user path, cause and compatibility. If solved, show how and stop unless asked for follow-up. Pause for
 confirmation on material changes to intent, scope or risk, including routine work becoming consequential. For existing

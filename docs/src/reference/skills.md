@@ -67,6 +67,11 @@ including the leading `@`, file path and trailing digest. A missing or altered f
 the temporary file after the decision. Without `--save`, pass the original JSON via `--since` or via stdin and
 `--since -`.
 
+Paths are relative to the repository root, even when you run the helper from a subdirectory. If a selected file doesn't
+exist, `--save` names it in `missing`, and the inline JSON shows `null` for it. This is expected for a file the plan
+will create. Otherwise correct the path and capture again before relying on the result. The comparison would report no
+change for the wrong path, even if the intended file changed.
+
 Only rely on successful commands. The comparison returns `{"changed":{}}` when everything checked still matches. It
 reports changes to the repository root, Git branch, HEAD or status, selected files, issues, memory results and the
 workspace used for Beads queries. It checks repository-relative regular files, including local changes and missing

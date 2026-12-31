@@ -205,6 +205,20 @@ class Helpers(unittest.TestCase):
         self.helper("check-changes", "--save", source.name, fails=True)
         self.assertEqual(list(self.repo.glob("dstack-*.json")), [])
 
+    def test_saved_evidence_names_files_it_could_not_read(self):
+        source = self.repo / "src/config.py"
+        source.parent.mkdir()
+        source.write_text("timeout = 30")
+        self.assertNotIn("missing", self.helper("check-changes", "--save", "src/config.py"))
+        # A mistyped path matches itself forever, so the capture has to expose it.
+        saved = self.helper("check-changes", "--save", "src/config.py", "config.py", "src/new.py")
+        self.assertEqual(saved["missing"], ["config.py", "src/new.py"])
+        # A planned file is legitimately absent and must still be noticed when it appears.
+        (self.repo / "src/new.py").write_text("added")
+        self.assertEqual(
+            self.helper("check-changes", "--since", saved["since"]), {"changed": {"files": ["src/new.py"]}}
+        )
+
     def test_reject_unsupported_sources_and_incomplete_baselines(self):
         (self.repo / "link").symlink_to(self.repo.parent)
         for path in ("../other", "link/other", ".git/HEAD", ".beads/config.yaml", "."):

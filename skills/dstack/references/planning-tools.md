@@ -4,10 +4,8 @@ For existing work read `bd show ID --include-comments --json`. Keep the original
 
 ## Check what changed during approval
 
-While gathering evidence, run [check-changes](../scripts/check-changes) with the repository-relative files you rely on.
-Include each relevant `--issue ID` and `--memory TERM` search. Keep the selection, workspace and returned `since`
-reference to the private file. With `scripts` pointing to the installed scripts directory, run the first command before
-reading the selected evidence and the second after approval, before any write.
+The plan skill says when to capture evidence and when to compare it. With `scripts` pointing to the installed scripts
+directory, this example uses [check-changes](../scripts/check-changes) on two files and one decision search.
 
 ```bash
 "$scripts/check-changes" --save --workspace --memory timeout README.md src/config.py
@@ -16,11 +14,10 @@ reading the selected evidence and the second after approval, before any write.
 
 Quote the exact reference, including the leading `@` and trailing digest. A successful comparison can report changes.
 Reuse evidence only for unchanged inputs. Inspect changed files, tasks and decisions and check HEAD and status for Git
-changes. Recheck uncovered assumptions. If a reference is missing or invalid, manually revalidate the original scope,
-workspace and sources before writing. Never recapture a baseline after approval as proof of freshness.
+changes. Recheck uncovered assumptions. A manual recheck covers the original scope, workspace and sources. Never
+recapture a baseline after approval as proof of freshness.
 
-If temporary storage is unavailable, omit `--save` and pass the returned JSON literally or via `--since -` on stdin.
-Discard temporary evidence after the decision. Only durable Beads records support later continuation.
+Pass inline JSON literally or via `--since -` on stdin. Only durable Beads records support later continuation.
 
 ## Record authorized work
 

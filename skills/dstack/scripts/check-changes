@@ -93,6 +93,10 @@ def save(baseline):
     result = {"since": f"@{handle.name}#{digest(baseline)}"}
     if "workspace" in baseline:
         result["workspace"] = baseline["workspace"]
+    # An absent file always matches itself. The caller must tell a planned file from a wrong path.
+    missing = [name for name, stamp in baseline["files"].items() if stamp is None]
+    if missing:
+        result["missing"] = missing
     return result
 
 
