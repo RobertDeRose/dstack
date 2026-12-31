@@ -5,6 +5,4 @@
 *.db
 .beads-credential-key
 .beads.gate.lock
-.beads/config.yaml
-.beads/metadata.json
-.beads/proxieddb/
+/.beads/
