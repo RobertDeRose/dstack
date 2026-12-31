@@ -17,6 +17,20 @@ Invoke the skills by name through your harness instead of the old prompt names: 
 Remove old managed prompt/skill copies with the mechanism that originally installed them or by reviewing and deleting
 only resources you know came from the earlier dStack installer. Do not delete unrelated user skills or prompt files.
 
+## Old Beads instructions
+
+The former `dstack init` wrote `.beads/PRIME.md`. Beads prints that file from `bd prime` in place of its own guidance,
+so agents can keep following commands that no longer exist. Check each project that used the old CLI.
+
+```bash
+head -1 .beads/PRIME.md
+```
+
+If the first line is `# dStack workflow contract` or `# dStack Beads context`, the file came from dStack. Move any
+guidance your team added to another file, then delete `.beads/PRIME.md`. If you want to keep a custom `PRIME.md`, remove
+only the dStack sections. Run `bd prime` to confirm the old text is gone. This doesn't change your issues, claims or
+decisions.
+
 ## Worktrees and Beads
 
 Use native `bd worktree` instead of `dstack worktree`. Current work continues to use existing Beads IDs, dependencies,

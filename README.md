@@ -37,7 +37,20 @@ verification.
 
 ## Install
 
-Agent Skills are instructions your coding agent loads by name. Install all six with Node.js and `npx`.
+Agent Skills are instructions your coding agent loads by name. You need Node.js and `npx`.
+
+The installer replaces any skill with the same name and deletes its files. It can do this without asking when it detects
+an agent. First list what your project and user account already have.
+
+```bash
+npx skills@latest list
+npx skills@latest list --global
+```
+
+If either list includes a `dstack`, `setup-project`, `plan`, `implement`, `review-plan` or `audit-project` skill from
+another source, back it up or leave that skill out of the installation.
+
+Then install all six.
 
 ```bash
 npx skills@latest add RobertDeRose/dstack --skill '*'
@@ -46,7 +59,7 @@ npx skills@latest add RobertDeRose/dstack --skill '*'
 Add `--agent <name>` to target one agent and `--global` for a user-level installation.
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*' --yes
+npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*'
 ```
 
 For a partial install, include the shared `dstack` method explicitly. This example supports planning and delivery.
@@ -103,4 +116,5 @@ feature complete.
 
 By May, Conduit had eight OpenCode commands for planning, reviewing and delivering features. Both atomixOS and Nixstasis
 adopted them. On July 12, dStack v0.1.0 packaged that workflow as a standalone toolkit, with Beads replacing Markdown
-task lists. In September, dStack dropped its Python CLI and began shipping as a set of portable Agent Skills.
+task lists. It already shipped with installable skills. In September, dStack dropped its Python CLI and returned to a
+set of portable Agent Skills.

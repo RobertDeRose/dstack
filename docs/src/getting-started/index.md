@@ -34,10 +34,14 @@ From the example directory, run the Agent Skills installer and select your agent
 npx skills@latest add RobertDeRose/dstack --skill '*'
 ```
 
-For a user-level installation for one agent, replace `<name>` with its installer name and use this command instead.
+For a user-level installation for one agent, replace `<name>` with its installer name and use the commands below
+instead. The installer replaces any skill with the same name and deletes its files, sometimes without asking. First
+check the list for a `dstack`, `setup-project`, `plan`, `implement`, `review-plan` or `audit-project` skill from another
+source. Back it up or leave that skill out.
 
 ```bash
-npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*' --yes
+npx skills@latest list --global
+npx skills@latest add RobertDeRose/dstack --agent <name> --global --skill '*'
 ```
 
 For a partial install, include the shared `dstack` skill explicitly. The example uses these three skills.
