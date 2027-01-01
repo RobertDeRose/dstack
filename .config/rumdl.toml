@@ -4,7 +4,6 @@
 [global]
 disable = ["MD033", "MD036"]
 exclude = [
-  "**/assets/pi-reviewers/*.md",
   ".git",
   ".github",
   "build",

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Read one Beads task, or filter the JSON result of closing one without writing."""
+
+import argparse
+import json
+import sys
+
+sys.dont_write_bytecode = True
+from _native import fail, git, issue, issue_ids, root, workspace
+
+
+SCOPE = ("title", "issue_type", "description", "design", "acceptance_criteria")
+CONTEXT = (
+    "id", "revision", "status", "assignee", "lease_expires_at", "owner", *SCOPE, "notes", "comments", "comment_count",
+    "comments_omitted", "parent", "dependencies", "dependents", "dependency_count", "dependent_count",
+    "blockers", "defer_until", "close_reason",
+)
+
+
+def select(task):
+    # Older tasks can omit plan fields. Expose omissions for comparison.
+    task = {**dict.fromkeys(SCOPE), **task}
+    return {key: task[key] for key in CONTEXT if key in task}
+
+
+def close_result(task_id):
+    try:
+        rows = json.load(sys.stdin)
+    except ValueError:
+        fail("Invalid Beads write result")
+    # The caller's BD_JSON_ENVELOPE setting can wrap the list.
+    if isinstance(rows, dict):
+        rows = rows.get("data")
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        fail("Expected one Beads write result")
+    task = rows[0]
+    if task.get("id") != task_id or task.get("status") != "closed":
+        fail("Unexpected Beads ID or status", requested=task_id, expected="closed")
+    reason = task.get("close_reason")
+    if not isinstance(reason, str) or not reason.strip():
+        fail("Incomplete Beads write result", missing="close_reason")
+    return {key: task[key] for key in ("id", "status", "close_reason")}
+
+
+def context(task_id, compact):
+    repo = root()
+    path = workspace(repo)
+    task = issue(task_id)
+    return {
+        "root": str(repo),
+        "workspace": path,
+        "git": git("status", "--short", "--branch"),
+        "issue": select(task) if compact else task,
+        "in_ready": task_id in issue_ids("ready", "--limit", "0"),
+        # Beads lists tasks blocked by dependencies, not those marked blocked by hand.
+        "blocked": task["status"] == "blocked" or task_id in issue_ids("blocked"),
+    }
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("id")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--compact", action="store_true", help="omit routine tracking metadata")
+mode.add_argument("--result", choices=("close",), help="filter bd JSON from stdin only")
+args = parser.parse_args()
+if not args.id or args.id.startswith("-"):
+    parser.error("supply a full task ID")
+if args.result:
+    report = close_result(args.id)
+else:
+    report = context(args.id, args.compact)
+print(json.dumps(report, separators=(",", ":")))

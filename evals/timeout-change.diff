@@ -1,0 +1,21 @@
+diff --git a/docs/decisions.md b/docs/decisions.md
+index c821050..9142b79 100644
+--- a/docs/decisions.md
++++ b/docs/decisions.md
+@@ -8,0 +9,2 @@ value.
++Accepted October 7, 2026. The client budget increased. The new default is 45 seconds, replacing the September value.
++
+diff --git a/preview.py b/preview.py
+index 545a48d..7fbf481 100644
+--- a/preview.py
++++ b/preview.py
+@@ -20 +20 @@ def main() -> int:
+-    parser.add_argument("--timeout", type=int, default=30, help="Timeout in seconds (default: 30)")
++    parser.add_argument("--timeout", type=int, default=45, help="Timeout in seconds (default: 45)")
+diff --git a/tests/check_preview.py b/tests/check_preview.py
+index 1a46838..529974d 100644
+--- a/tests/check_preview.py
++++ b/tests/check_preview.py
+@@ -27 +27 @@ class PreviewTests(unittest.TestCase):
+-        self.assertEqual(json.loads(result.stdout), {"name": "example", "timeout": 30})
++        self.assertEqual(json.loads(result.stdout), {"name": "example", "timeout": 45})

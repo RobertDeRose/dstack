@@ -1,10 +1,10 @@
-amends "package://github.com/jdx/hk/releases/download/v1.54.1/hk@1.54.1#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v1.54.1/hk@1.54.1#/Builtins.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Builtins.pkl"
 
 fail_fast = false
 
-local markdown_excludes = List(".beads/**", "dstack/assets/prompts/**")
+local markdown_excludes = List(".beads/**")
 
 local linters = new Mapping<String, Step> {
   ["actionlint"] = Builtins.actionlint
@@ -16,13 +16,15 @@ local linters = new Mapping<String, Step> {
   ["json"] = Builtins.jq
   ["pkl"] = Builtins.pkl
   ["pkl_format"] = Builtins.pkl_format
-  ["ruff"] = Builtins.ruff
-  ["ruff_format"] = Builtins.ruff_format
   ["rumdl"] = (Builtins.rumdl) {
     exclude = markdown_excludes
   }
   ["rumdl_format"] = (Builtins.rumdl_format) {
     exclude = markdown_excludes
+  }
+  ["shellcheck"] = Builtins.shellcheck
+  ["skills"] = new Step {
+    check = "./scripts/check-skill-layout.sh"
   }
   ["ryl"] = Builtins.ryl
   ["ryl_markdown"] = Builtins.ryl_markdown
@@ -32,10 +34,6 @@ local linters = new Mapping<String, Step> {
   ["tombi_format"] = (Builtins.tombi_format) {
     output_summary = "stdout"
     exclude = List(".config/**")
-  }
-  ["ty"] = (Builtins.ty) {
-    exclude = "tests/**"
-    check = "ty check {{files}}"
   }
   ["yamlfmt"] = Builtins.yamlfmt
 }
@@ -49,19 +47,20 @@ local pre_commit_steps = (linters) {
 hooks {
   ["pre-commit"] {
     fix = true
+    stage = true
     stash = "git"
     steps = pre_commit_steps
   }
   ["post-merge"] {
-    steps {
-      ["bd-post-merge"] {
+    steps = new Mapping<String, Step> {
+      ["bd-post-merge"] = new Step {
         check = "bd hooks run post-merge"
       }
     }
   }
   ["pre-push"] {
-    steps {
-      ["bd-pre-push"] {
+    steps = new Mapping<String, Step> {
+      ["bd-pre-push"] = new Step {
         check = "bd hooks run pre-push \"$@\""
       }
     }

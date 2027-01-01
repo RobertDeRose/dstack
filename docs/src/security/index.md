@@ -1,14 +1,17 @@
 # Security
 
-dStack runs trusted local tools with the invoking user's filesystem, Git, Beads, and hook privileges. Review repository
-files, formulas, documentation, and hook configuration before authorizing mutations.
+Agent Skills are instructions and local files, not an authorization boundary or sandbox. The host agent and any commands
+it executes use the invoking user's permissions. Review skill sources before installing third-party updates.
 
-Commands use argument arrays rather than shell interpolation. Path checks reject absolute, traversing, and
-symlink-escaping paths for worktrees, documentation, formulas, and installed agent resources.
+dStack does not install external tools during skill installation. Tracked workflows require Beads; if `bd` is missing,
+the skill should stop and tell the user rather than silently installing or upgrading it. Target-project dependencies,
+deployments, publishing, production access, commits, pushes, and destructive Git actions remain subject to explicit user
+scope.
 
-Do not put secrets, credentials, private keys, customer data, or unredacted incident material in Beads, documentation,
-commit messages, or command output. Keep Beads interaction data subject to the project's retention and redaction policy.
+Review the installed [Python helpers](../reference/skills.md#read-only-helpers) as executable code. They call local Git
+and Beads commands with the user's permissions. They do not initialize tracking, claim tasks or write changes. Keep
+comparison inputs private. They include local paths, task IDs and search terms. Pass JSON as data without shell
+evaluation. A successful read grants no authorization to modify the repository or tracking.
 
-History rewrites, destructive cleanup, memory mutation, and repository delivery require explicit authorization. Resolve
-approval and ambiguity gates only for their documented decision; gate IDs and Beads blocker relationships are security
-boundaries.
+Use public `bd` commands for Beads state rather than reading or mutating `.beads` storage directly. Do not publish
+internal task comments or decisions without reviewing their contents and destination access controls.

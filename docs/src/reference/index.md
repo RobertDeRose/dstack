@@ -1,10 +1,7 @@
-# References
+# Reference
 
-Use these pages when you need an exact contract or want to trace the design behind current behavior:
-
-- [CLI reference](cli.md) — commands, selectors, options, output, and exit status
-- [Environment](environment.md) — supported environment variables and repository defaults
-- [Metadata and labels](metadata-labels.md) — Beads labels, metadata, notes, and stable internal identities
-- [Compatibility](compatibility.md) — tested versions and compatibility-sensitive workflow behavior
-- [Implemented Features](implemented-features.md) — accepted feature designs published with the same documentation
-  structure used by the current close workflow
+- [Skills and dependencies](skills.md) describes the installable skills, layout, and invocation model.
+- [Beads records](metadata-labels.md) describes how current dStack work uses ordinary native Beads records.
+- [Compatibility](compatibility.md) covers migration from the former Python package, prompt templates, and fixed feature
+  workflow.
+- [Historical feature records](implemented-features.md) preserves earlier designs without making them current policy.
