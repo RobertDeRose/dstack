@@ -269,39 +269,31 @@ esac
         task = self.helper("task-context", "p-1", "--compact")["issue"]
         self.assertEqual(task["comments"], history)
         self.assertNotIn("comments_omitted", task)
+        # A plan field that Beads leaves out must be visible when comparing with the approved work.
+        self.assertIsNone(task["acceptance_criteria"])
 
     def test_write_projection_needs_one_complete_matching_result(self):
         # Filtering stdin must not need a live workspace or invoke a Beads write.
         row = {
-            "id": "p-1", "title": "Update", "issue_type": "task",
-            "assignee": "Trial", "status": "in_progress", "description": "Timeout",
-            "design": "Update default", "acceptance_criteria": "45 seconds",
-            "notes": "Keep the override", "created_at": "irrelevant",
+            "id": "p-1", "title": "Update", "status": "closed", "close_reason": "Verified",
+            "created_at": "irrelevant",
         }
 
-        def project(payload, operation="claim", fails=True):
-            return self.helper(
-                "task-context", "p-1", "--result", operation,
-                stdin=payload, fails=fails,
-            )
+        def project(payload, fails=True):
+            return self.helper("task-context", "p-1", "--result", "close", stdin=payload, fails=fails)
 
-        projected = project(json.dumps([row]), fails=False)
-        self.assertNotIn("created_at", projected)
-        for field in ("id", "assignee", "status", "title", "description",
-                      "design", "acceptance_criteria", "notes"):
-            self.assertEqual(projected[field], row[field])
+        self.assertEqual(
+            project(json.dumps([row]), fails=False),
+            {"id": "p-1", "status": "closed", "close_reason": "Verified"},
+        )
         for data in ([], [row, row], row, [None], [{"error": "failed"}]):
             project(json.dumps(data))
         project("not JSON")
-        for field, value in (("id", "p-2"), ("status", "closed"), ("assignee", ""),
-                             ("assignee", None), ("assignee", 4)):
+        for field, value in (("id", "p-2"), ("status", "in_progress"), ("close_reason", " "),
+                             ("close_reason", None), ("close_reason", 4)):
             project(json.dumps([{**row, field: value}]))
-        del row["design"], row["acceptance_criteria"]
-        sparse = project(json.dumps([row]), fails=False)
-        self.assertIsNone(sparse["acceptance_criteria"])
-        self.assertIsNone(sparse["design"])
-        project(json.dumps([row]), "close")
-        project(json.dumps([{**row, "status": "closed"}]), "close")
+        del row["close_reason"]
+        project(json.dumps([row]))
 
     def track(self):
         self.command(
@@ -318,13 +310,12 @@ esac
         self.assertFalse(selected["blocked"])
         # The dependency arrives between selection and claim. Beads still grants the claim.
         self.command("bd", "dep", "add", task, blocker)
-        receipt = self.command("bd", "update", task, "--claim", "--json")
-        claimed = self.helper("task-context", task, "--result", "claim", stdin=receipt)
-        expiry = json.loads(receipt)[0]["lease_expires_at"]
-        self.assertEqual(claimed["lease_expires_at"], expiry)
+        receipt = json.loads(self.command("bd", "update", task, "--claim", "--json"))[0]
         context = self.helper("task-context", task, "--compact")
         self.assertTrue(context["blocked"])
-        self.assertEqual(context["issue"]["lease_expires_at"], expiry)
+        self.assertEqual(context["issue"]["status"], "in_progress")
+        # Claims expire only in newer Beads versions.
+        self.assertEqual(context["issue"].get("lease_expires_at"), receipt.get("lease_expires_at"))
         self.command("bd", "close", blocker, "--reason", "Done")
         context = self.helper("task-context", task, "--compact")
         self.assertFalse(context["blocked"])
@@ -341,10 +332,10 @@ esac
         task = self.command("bd", "create", "Work", "--silent")
         self.assertTrue(self.helper("task-context", task, "--compact")["in_ready"])
         self.assertIn("error", self.helper("task-context", "missing-1", fails=True))
-        receipt = self.command("bd", "update", task, "--claim", "--json")
+        receipt = self.command("bd", "close", task, "--reason", "Done", "--json")
         self.assertIn("data", json.loads(receipt))
-        claimed = self.helper("task-context", task, "--result", "claim", stdin=receipt)
-        self.assertEqual(claimed["status"], "in_progress")
+        closed = self.helper("task-context", task, "--result", "close", stdin=receipt)
+        self.assertEqual(closed["status"], "closed")
 
     @unittest.skipUnless(shutil.which("bd"), "requires Beads")
     def test_memory_named_like_the_wrapper_does_not_hide_others(self):
@@ -363,8 +354,16 @@ esac
         self.track()
         saved = self.helper("check-changes", "--save", "--workspace")["since"]
         self.assertEqual(self.helper("check-changes", "--since", saved), {"changed": {}})
-        self.command("bd", "create", "Same outcome", "--silent")
-        self.assertEqual(self.helper("check-changes", "--since", saved), {"changed": {"issue_count": True}})
+        first = self.command("bd", "create", "Same outcome", "--silent")
+        self.assertEqual(self.helper("check-changes", "--since", saved), {"changed": {"issue_ids": [first]}})
+        # Replacing one task with another keeps the total the same.
+        saved = self.helper("check-changes", "--save", "--workspace")["since"]
+        self.command("bd", "delete", first, "--force")
+        second = self.command("bd", "create", "Same outcome again", "--silent")
+        self.command("bd", "close", second, "--reason", "Already done")
+        self.assertEqual(
+            self.helper("check-changes", "--since", saved), {"changed": {"issue_ids": sorted([first, second])}}
+        )
 
     @unittest.skipUnless(shutil.which("bd"), "requires Beads")
     def test_compact_revision_guards_edits_and_completion(self):
@@ -461,15 +460,13 @@ esac
         self.assertTrue(initial["in_ready"])
         self.assertEqual(initial["issue"]["acceptance_criteria"], "30 seconds")
         self.command("bd", "update", selected, "--acceptance", "45 seconds")
-        result = self.command("bd", "update", selected, "--claim", "--json")
-        claimed = self.helper("task-context", selected, "--result", "claim", stdin=result)
+        self.command("bd", "update", selected, "--claim", "--quiet")
+        claimed = self.helper("task-context", selected, "--compact")["issue"]
         self.assertEqual(claimed["acceptance_criteria"], "45 seconds")
         self.assertEqual(claimed["status"], "in_progress")
         self.assertTrue(claimed["assignee"])
-        self.assertEqual(
-            self.helper("task-context", selected, "--compact")["issue"]["assignee"],
-            claimed["assignee"],
-        )
+        # A refused claim must fail, or the read after it would look like a successful claim.
+        self.command("bd", "--actor", "Other", "update", selected, "--claim", "--quiet", fails=True)
         result = self.command("bd", "close", selected, "--reason", "Verified", "--json")
         closed = self.helper("task-context", selected, "--result", "close", stdin=result)
         self.assertEqual(closed, {"id": selected, "status": "closed", "close_reason": "Verified"})

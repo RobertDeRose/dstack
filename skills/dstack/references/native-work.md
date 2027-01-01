@@ -52,9 +52,9 @@ atomic. Stop if freshness is uncertain. A missing revision on a capable version 
 
 ## Verify each write once
 
-For a single claim or close, the read-only `task-context ID --result claim` or `--result close` filter reads the native
-response on stdin. It never runs the write. Treat missing scope fields as unknown until verified. Without these modes
-use the examples below.
+After a claim, read the task once with `task-context ID --compact`. Treat null scope fields as unknown until verified.
+For a single close, the read-only `task-context ID --result close` filter reads the native response on stdin. It never
+runs the write. Without it use the example below.
 
 Use the successful command's JSON to verify the exact ID and changed fields. Keep only the fields shown below in
 context. Enable shell `pipefail` when filtering so Beads errors propagate. If `jq` or `pipefail` is unavailable, run the
@@ -69,17 +69,20 @@ failed/truncated query is not readiness evidence, and an empty ready result is n
 
 Stop for a blocker or another actor's claim. Preserve the configured actor and resume their existing claim directly.
 Otherwise claim only the selected authorized ready task atomically. Verify `in_progress` and that the assignee is the
-current actor. Compare the returned scope, design and acceptance with the approved task before editing. Fetch missing
-fields and resolve material differences or claim conflicts before proceeding. Then check that the exact ID is absent
-from `bd blocked --json`. A claim succeeds even if a blocker was added after selection, and an in-progress task never
-appears in `bd ready`, blocked or not. Reuse the verified claim during continuous work. A claim with `lease_expires_at`
-can pass to another worker after that time. Renew it with `bd heartbeat "$id"`. Refresh the claim on interruption,
-possible competing updates or lease expiry, and check the current agreement at close.
+current actor. Compare the current scope, design and acceptance with the approved task before editing. Resolve material
+differences or claim conflicts before proceeding. Stop if the helper reports `blocked`. Without it, check that the exact
+ID is absent from `bd blocked --json`. A claim succeeds even if a blocker was added after selection, and an in-progress
+task never appears in `bd ready`, blocked or not. Reuse the verified claim during continuous work. A claim with
+`lease_expires_at` can pass to another worker after that time. Renew it with `bd heartbeat "$id"`. Refresh the claim on
+interruption, possible competing updates or lease expiry, and check the current agreement at close.
+
+With `$s` set to the installed scripts directory, run
 
 ```bash
-set -o pipefail
-BD_JSON_ENVELOPE=0 bd update "$id" --claim --json | jq -ce '.[] | {id,status,assignee,description,design,acceptance_criteria}'
+bd update "$id" --claim --quiet && "$s/task-context" "$id" --compact
 ```
+
+Without the helper, read the task with `bd show "$id" --include-comments --json` after the claim.
 
 Use `bd worktree` when isolation helps. Worktrees share the database and claims.
 

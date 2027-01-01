@@ -64,8 +64,8 @@ unavailable, the agent can perform the equivalent checks with Git and Beads.
 | --- | --- |
 | `preflight [--plan]` | Git root, Beads version and readable workspace. Planning also returns Git status and the native issue count (null if unknown). Only `missing_workspace` indicates absent tracking. |
 | `task-context ID [--compact]` | Git status, task with comments, workspace, membership in the complete native ready set and whether the task is blocked. Compact mode keeps scope, ownership, claim expiry, relationships and the issue revision when present. |
-| `task-context ID --result claim` or `--result close` | Filter a single native JSON write result from standard input. Performs no Git or Beads operations. |
-| `check-changes [--save] [--workspace] [--issue ID] [--memory TERM] FILE...` | JSON fingerprints of Git state and selected evidence. Include the Beads workspace and issue count even for files alone with `--workspace`. |
+| `task-context ID --result close` | Filter the native JSON result of one `bd close` from standard input. Performs no Git or Beads operations. |
+| `check-changes [--save] [--workspace] [--issue ID] [--memory TERM] FILE...` | JSON fingerprints of Git state and selected evidence. Include the Beads workspace and task IDs even for files alone with `--workspace`. |
 
 Before Beads 1.4, reading a task also marks it as the last one touched. An interactive `bd update` or `bd close` without
 an ID then acts on the task the agent just read. Pass the ID explicitly on those versions.
@@ -91,22 +91,22 @@ change for the wrong path, even if the intended file changed.
 Only rely on successful commands. The comparison returns `{"changed":{}}` when everything checked still matches. It
 reports changes to the repository root, Git branch, HEAD or status, selected files, issues, memory results and the
 workspace used for Beads queries. It checks repository-relative regular files, including local changes and missing
-files. `issue_count` changes when someone adds or deletes a task, which may already cover the planned outcome. One
-deletion and one addition cancel out. Check symlinks, external decisions and any other relevant unselected evidence
-separately. A change requires inspection. The agent determines whether it affects the approved plan.
+files. `issue_ids` names tasks added or deleted since the capture. An added task may already cover the planned outcome.
+Check symlinks, external decisions and any other relevant unselected evidence separately. A change requires inspection.
+The agent determines whether it affects the approved plan.
 
-Beads can grant a claim on a task that became blocked after you selected it. Run `task-context ID --compact` after
-claiming and stop if `blocked` is true. `in_ready` is false for every claimed task, so it can't show this.
+Claim a task with `bd update ID --claim --quiet`, then read it once with `task-context ID --compact`. Compare the
+assignee and plan fields with the current actor and approved work. Beads can grant a claim on a task that became blocked
+after you selected it, so stop if `blocked` is true. `in_ready` is false for every claimed task and can't show this.
 
-After a native claim or close, use `--result` only with a shell that has `pipefail` enabled. The filter checks the full
-ID and expected status. Compare the claim's assignee and plan fields with the current actor and approved work. For a
-close, verify the returned reason. Inspect the full native JSON for complex work or missing fields. If either command
-fails, check `bd show ID --json` before deciding what to do. The write may already have succeeded.
+After a native close, use `--result close` only with a shell that has `pipefail` enabled. The filter checks the full ID
+and closed status. Verify the returned reason. If a claim, a close or the command after it fails, check
+`bd show ID --json` before deciding what to do. The write may already have succeeded.
 
-A claim may omit the revision. Before closing, read `bd show ID --include-comments --json` and review the current scope,
-owner, blockers and discussion. Preserve the exact signed revision for `--if-revision` on plan updates and closure. If
-the write conflicts, [reconcile the change](../recovery.md#if-work-is-blocked) first. Older Beads versions without that
-flag require an immediate recheck and leave a race between reading and writing.
+Before closing, read `bd show ID --include-comments --json` and review the current scope, owner, blockers and
+discussion. Preserve the exact signed revision for `--if-revision` on plan updates and closure. If the write conflicts,
+[reconcile the change](../recovery.md#if-work-is-blocked) first. Older Beads versions without that flag require an
+immediate recheck and leave a race between reading and writing.
 
 ## check-output
 

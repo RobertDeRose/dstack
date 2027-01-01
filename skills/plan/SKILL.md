@@ -58,9 +58,10 @@ before recording or editing. Reconfirm material revisions.
 ## Step 5 — Record approved work
 
 If you paused for approval, inspect `scripts/check-changes --since 'REFERENCE'` before writing. Check differences even
-on exit 0. If `issue_count` changed, search for a task that already owns this outcome and reuse it. If unavailable,
-recheck manually, including that search. Discard the reference after use. Stop on workspace mismatch. Seek renewed
-approval for uncertainty or material changes to scope, approach, acceptance or risk.
+on exit 0. `issue_ids` lists tasks added or deleted since. Read each one and reuse a task that already owns this
+outcome. If the helper is unavailable, recheck manually, including a search for such a task. Discard the reference after
+use. Stop on workspace mismatch. Seek renewed approval for uncertainty or material changes to scope, approach,
+acceptance or risk.
 
 For a new routine task use `bug`, `feature`, `task` or `chore`. Set `$s` to the installed scripts directory and run
 

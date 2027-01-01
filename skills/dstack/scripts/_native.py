@@ -64,12 +64,13 @@ def workspace(repo):
     return str(path)
 
 
-def total_issues():
-    status = bd("status")
-    if not isinstance(status, dict) or not isinstance(status.get("summary"), dict):
-        fail("Unexpected bd status result")
-    count = status["summary"].get("total_issues")
-    return count if type(count) is int and count >= 0 else None
+def issue_ids(*query):
+    rows = bd(*query)
+    if not isinstance(rows, list) or any(
+        not isinstance(row, dict) or not row.get("id") for row in rows
+    ):
+        fail(f"Unexpected bd {query[0]} result")
+    return sorted(row["id"] for row in rows)
 
 
 def issue(task_id):

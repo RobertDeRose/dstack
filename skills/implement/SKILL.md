@@ -20,23 +20,23 @@ it before continuing.
 Select one task. For groups follow [native work](../dstack/references/native-work.md) before selection. Never claim a
 coordination record. With `--all` process executable descendants in sequence.
 
-Reuse current task, Git and readiness evidence. Otherwise refresh with `scripts/task-context ID --compact` and verify
-continuation against current state and comments. Stop for completed, blocked or another actor's work. Resume your own
-existing claim without claiming again. Only claim the exact authorized unassigned open task with `in_ready: true`.
+Reuse current task, Git and readiness evidence. On resume or without it, refresh with
+`scripts/task-context ID --compact` and verify continuation against current state and comments. Stop for completed,
+blocked or another actor's work. Resume your own existing claim without claiming again. Only claim the exact authorized
+unassigned open task with `in_ready: true`.
 
-Set `$s` to the installed scripts directory. Use `set -o pipefail` for both pipelines. If filtering is unavailable use
-native JSON directly.
+Set `$s` to the installed scripts directory. Claim the task and read its current state in one step.
 
 ```bash
-bd update "$id" --claim --json | "$s/task-context" "$id" --result claim
+bd update "$id" --claim --quiet && "$s/task-context" "$id" --compact
 ```
 
 Verify ID, in-progress status, current actor and unchanged scope, design and acceptance before editing. Resolve
-conflicts first. Beads can grant a claim on a task that was just blocked, so run `scripts/task-context ID --compact`
-after claiming and on resume. If `blocked` is true, report the blocker and stop before editing. Reuse the verified claim
-during delivery. Before continuing past `lease_expires_at`, run `bd heartbeat ID` to renew the claim. If it fails, stop
-and recheck ownership. For complex tasks or missing fields consult [native work](../dstack/references/native-work.md)
-and fetch missing evidence.
+conflicts first. Beads can grant a claim on a task that was just blocked. If `blocked` is true, report the blocker and
+stop before editing. If the read fails, the claim may still have succeeded, so check the task before retrying. Reuse the
+verified claim during delivery. Before continuing past `lease_expires_at`, run `bd heartbeat ID` to renew the claim. If
+it fails, stop and recheck ownership. For complex tasks or missing fields consult
+[native work](../dstack/references/native-work.md) and fetch missing evidence.
 
 ## Deliver and verify
 
@@ -65,7 +65,8 @@ Before closing, read `bd show "$id" --include-comments --json`. Check ownership,
 Compare observed results with the current agreement. Verify group integration before closing parents. Keep incomplete
 work open. For a handoff on your own task, append evidence and the next action with `bd note`.
 
-Only for verified completion, use the revision from that review, preserving every digit and the sign.
+Only for verified completion, use the revision from that review, preserving every digit and the sign. Use
+`set -o pipefail`. If filtering is unavailable use native JSON directly.
 
 ```bash
 bd close "$id" --if-revision="$revision" --reason "$result_and_checks" --json | "$s/task-context" "$id" --result close

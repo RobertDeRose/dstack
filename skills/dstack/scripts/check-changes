@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from _native import bd, fail, git, issue, root, total_issues, workspace
+from _native import bd, fail, git, issue, issue_ids, root, workspace
 
 
 def digest(value):
@@ -54,7 +54,7 @@ def snapshot(files, issues, memories, check_workspace=False):
     if check_workspace or issues or memories:
         result["workspace"] = workspace(repo)
         # A task created later has no ID to select, but it can already own the planned outcome.
-        result["issue_count"] = total_issues()
+        result["issue_ids"] = issue_ids("list", "--all", "--limit", "0")
     for key in issues:
         result["issues"][key] = digest(issue(key))
     for term in memories:
@@ -75,12 +75,14 @@ def compare(previous):
         fail("Incomplete or unknown baseline")
     changes = {}
     for key, value in current.items():
-        if previous[key] != value:
-            changes[key] = (
-                [k for k in value if previous[key][k] != value[k]]
-                if key in groups
-                else True
-            )
+        if previous[key] == value:
+            continue
+        if key in groups:
+            changes[key] = [k for k in value if previous[key][k] != value[k]]
+        elif key == "issue_ids":
+            changes[key] = sorted(set(previous[key]) ^ set(value))
+        else:
+            changes[key] = True
     return {"changed": changes}
 
 
