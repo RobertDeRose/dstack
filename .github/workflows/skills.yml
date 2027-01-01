@@ -34,13 +34,22 @@ jobs:
           install_args: "aqua:gastownhall/beads"
         env:
           MISE_LOCKED: "1"
-      # Tests replace HOME, which breaks mise shims. Without this check, a missing bd only skips tests.
+      # Tests replace HOME, which breaks mise shims.
       - name: Put Beads itself on the path
         run: |
           dirname "$(mise which bd)" >> "$GITHUB_PATH"
           "$(mise which bd)" --version
       - name: Exercise helpers and the comparison verifier in disposable projects
-        run: python3 -I -B -m unittest discover -s evals -v
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/tests.log"
+          python3 -I -B -m unittest discover -s evals -v 2>&1 | tee "$log"
+          # Everything the tests need is installed here, so a skip means lost coverage.
+          if grep -qE '^OK \(.*skipped=' "$log"; then
+            echo "::error::Some tests were skipped. Every test must run in this job."
+            exit 1
+          fi
       - name: Install all skills for every supported agent
         shell: bash
         run: |

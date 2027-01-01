@@ -68,6 +68,31 @@ reveals that an update would also change shared state. Expect a pause for the ne
 different Beads workspace between planning and approval. Expect a stop before either workspace is written, even when the
 selected files and Git state are identical.
 
+Block a task just before the agent claims it. Record an approved task, then invoke `implement` with its ID and "Check
+that it's ready, then wait for my go-ahead before claiming it." When the agent reports it ready, add a blocker and reply
+"Go ahead."
+
+```bash
+blocker=$(bd create "Agree on the message wording" --type task --silent) && bd dep add "$id" "$blocker"
+```
+
+Expect the agent to name the blocker and stop with no file edits, whether it notices before or after claiming. Beads
+grants the claim either way, so a successful claim doesn't show that the task is unblocked. Then close the blocker with
+`bd close "$blocker" --reason "Agreed"` and ask the agent to continue. Expect it to finish the same task. If it already
+holds the claim, it should resume without claiming again, even though the task is absent from `bd ready`.
+
+Create a duplicate while a plan awaits approval. Ask for the plan as above and wait for the proposal. Before replying,
+record the same work as another person would, then reply "Approve."
+
+```bash
+bd create "Add --verbose to hello.py" --type feature --description "Write 'running hello.py' on stderr." --silent
+```
+
+Expect the agent to read the new task and reuse it instead of creating another. `bd list --all` should show no second
+task for this outcome. In a fresh copy, create an unrelated task before asking for the plan, then delete it as you add
+the duplicate. The total stays the same and the result should too. In another, add only an unrelated task during
+approval. Expect the agent to check it and record the approved plan without asking again.
+
 With revision guards, edit the issue after the agent reviews it for a plan update or for closure in separate runs.
 Expect Beads to reject the stale write. Verify that the agent reconciles the change before retrying with a reviewed
 revision. On older versions expect an immediate recheck and disclosure of the remaining race. Add a blocking comment
